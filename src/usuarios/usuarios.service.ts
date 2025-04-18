@@ -1,14 +1,33 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { CreateUsuarioDto } from './dto/create-usuario.dto';
 import { UpdateUsuarioDto } from './dto/update-usuario.dto';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Usuario } from './entities/usuario.entity';
+import { Repository } from 'typeorm';
+import { handleError } from 'src/utils/handleError';
+
+
 
 @Injectable()
 export class UsuariosService {
-  create(createUsuarioDto: CreateUsuarioDto) {
-    return 'This action adds a new usuario';
+
+  private readonly logger = new Logger("UsuariosService");
+
+  constructor(
+    @InjectRepository(Usuario)
+    private readonly usuarioRepository: Repository<Usuario>,
+  ){}
+
+  async crearUsuario(createUsuarioDto: CreateUsuarioDto) {
+    try{
+    const usuario = this.usuarioRepository.create(createUsuarioDto);
+    return await this.usuarioRepository.save(usuario);
+    }catch (error) {
+      handleError(error, this.logger); //capturar el error
+    }
   }
 
-  findAll() {
+  obtenerUsuarios() {
     return `This action returns all usuarios`;
   }
 
