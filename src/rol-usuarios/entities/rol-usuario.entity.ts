@@ -12,7 +12,7 @@ export class RolUsuario {
     @JoinColumn({ name: 'idUsuario' })
     usuario: Usuario;
 
-    // @ManyToOne(() => Role, role => role.usuariosRole)
-    // @JoinColumn({ name: 'idRol' })
-    // role: Role;
-}
+    @ManyToOne(() => Role, role => role.usuariosRole)
+    @JoinColumn({ name: 'idRol' })
+    role: Role;
+}   

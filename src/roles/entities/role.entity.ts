@@ -12,6 +12,6 @@ export class Role {
     })
     nombreRol: string;
 
-    // @OneToMany(() => RolUsuario, rolUsuario => rolUsuario.role)
-    // usuariosRole: RolUsuario[];
+    @OneToMany(() => RolUsuario, rolUsuario => rolUsuario.role)
+    usuariosRole: RolUsuario[];
 }
