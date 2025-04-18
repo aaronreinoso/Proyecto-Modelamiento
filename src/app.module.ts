@@ -4,6 +4,9 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { UsuariosModule } from './usuarios/usuarios.module';
 import { RolesModule } from './roles/roles.module';
 import { RolUsuariosModule } from './rol-usuarios/rol-usuarios.module';
+import { BeneficiosModule } from './beneficios/beneficios.module';
+import { CoberturaModule } from './cobertura/cobertura.module';
+import { HistorialPagoModule } from './historial-pago/historial-pago.module';
 
 @Module({
   imports: [
@@ -25,6 +28,12 @@ import { RolUsuariosModule } from './rol-usuarios/rol-usuarios.module';
     RolesModule,
 
     RolUsuariosModule,
+
+    BeneficiosModule,
+
+    CoberturaModule,
+
+    HistorialPagoModule,
   ],
 })
 export class AppModule {}
