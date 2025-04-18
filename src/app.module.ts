@@ -7,6 +7,7 @@ import { RolUsuariosModule } from './rol-usuarios/rol-usuarios.module';
 import { BeneficiosModule } from './beneficios/beneficios.module';
 import { CoberturaModule } from './cobertura/cobertura.module';
 import { HistorialPagoModule } from './historial-pago/historial-pago.module';
+import { ClientesModule } from './clientes/clientes.module';
 
 @Module({
   imports: [
@@ -34,6 +35,8 @@ import { HistorialPagoModule } from './historial-pago/historial-pago.module';
     CoberturaModule,
 
     HistorialPagoModule,
+
+    ClientesModule,
   ],
 })
 export class AppModule {}
