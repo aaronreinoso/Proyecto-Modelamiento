@@ -18,12 +18,8 @@ export class RolUsuariosController {
 
   @Post('asignar')
   async asignarRolAUsuario(
-    @Body('idUsuario') idUsuario: string,
-    @Body('idRol') idRol: string,
+    @Body() createRolUsuarioDto: CreateRolUsuarioDto,
   ): Promise<RolUsuario> {
-    const createRolUsuarioDto = new CreateRolUsuarioDto();
-    createRolUsuarioDto.idUsuario = idUsuario;
-    createRolUsuarioDto.idRol = idRol;
     const rolUsuario =
       await this.rolUsuariosService.asignarRolAUsuario(createRolUsuarioDto);
     if (!rolUsuario) {
