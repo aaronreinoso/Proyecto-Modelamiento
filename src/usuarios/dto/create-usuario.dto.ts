@@ -1,4 +1,4 @@
-import { IsString } from "class-validator";
+import { IsOptional, IsString } from "class-validator";
 
 export class CreateUsuarioDto {
     @IsString()
@@ -8,5 +8,6 @@ export class CreateUsuarioDto {
     contrasenia: string;
 
     @IsString()
-    idCliente: string;
+    @IsOptional()
+    idCliente?: string;
 }
