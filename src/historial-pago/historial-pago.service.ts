@@ -1,15 +1,24 @@
 import { Injectable } from '@nestjs/common';
 import { CreateHistorialPagoDto } from './dto/create-historial-pago.dto';
 import { UpdateHistorialPagoDto } from './dto/update-historial-pago.dto';
+import { Repository } from 'typeorm';
+import { InjectRepository } from '@nestjs/typeorm';
+import { HistorialPago } from './entities/historial-pago.entity';
 
 @Injectable()
 export class HistorialPagoService {
-  crearHistorialDePago(createHistorialPagoDto: CreateHistorialPagoDto) {
-    return 'This action adds a new historialPago';
+  constructor(
+  @InjectRepository(HistorialPago)
+  private readonly  historialPagoRepository: Repository<HistorialPago>,
+  ) { }
+     
+  async crearHistorialDePago(createHistorialPagoDto: CreateHistorialPagoDto) {
+    const historialPago = this.historialPagoRepository.create(createHistorialPagoDto);
+    return await this.historialPagoRepository.save(createHistorialPagoDto);
   }
 
-  obtenerHistorialDePago() {
-    return `This action returns all historialPago`;
+  async obtenerHistorialDePago() {
+    return await this.historialPagoRepository.find();
   }
 
   obtenerHistorialDePagoPorId(id: number) {

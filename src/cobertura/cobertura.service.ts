@@ -1,15 +1,23 @@
 import { Injectable } from '@nestjs/common';
 import { CreateCoberturaDto } from './dto/create-cobertura.dto';
 import { UpdateCoberturaDto } from './dto/update-cobertura.dto';
+import { Cobertura } from './entities/cobertura.entity';
+import { Repository } from 'typeorm';
+import { InjectRepository } from '@nestjs/typeorm';
 
 @Injectable()
-export class CoberturaService {
-  crearCobertura(createCoberturaDto: CreateCoberturaDto) {
-    return 'This action adds a new cobertura';
-  }
 
-  obtenerCobertura() {
-    return `This action returns all cobertura`;
+export class CoberturaService {
+   constructor(
+      @InjectRepository(Cobertura)
+      private readonly  coberturaRepository: Repository<Cobertura>,
+    ) { }
+  async crearCobertura(createCoberturaDto: CreateCoberturaDto) {
+    const cobertura = this.coberturaRepository.create(createCoberturaDto);
+    return await this.coberturaRepository.save(cobertura);  }
+
+  async obtenerCobertura() {
+    return await this.coberturaRepository.find();
   }
 
   obtenerCoberturaPorId(id: number) {

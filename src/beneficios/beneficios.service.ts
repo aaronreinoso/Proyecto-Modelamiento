@@ -1,15 +1,23 @@
 import { Injectable } from '@nestjs/common';
 import { CreateBeneficioDto } from './dto/create-beneficio.dto';
 import { UpdateBeneficioDto } from './dto/update-beneficio.dto';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { Beneficio } from './entities/beneficio.entity';
 
 @Injectable()
 export class BeneficiosService {
-  crearBeneficio(createBeneficioDto: CreateBeneficioDto) {
-    return 'This action adds a new beneficio';
+  constructor(
+  @InjectRepository(Beneficio)
+  private readonly  beneficioRepository: Repository<Beneficio>,
+) {}
+  async crearBeneficio(createBeneficioDto: CreateBeneficioDto) {
+    const beneficio = this.beneficioRepository.create(createBeneficioDto);
+    return await this.beneficioRepository.save(createBeneficioDto);
   }
 
   obtenerBeneficio() {
-    return `This action returns all beneficios`;
+    return this.beneficioRepository.find();
   }
 
   ObtenerBeneficiosPorId(id: number) {

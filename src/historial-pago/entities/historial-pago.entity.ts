@@ -4,10 +4,10 @@ export class HistorialPago {
     @PrimaryGeneratedColumn('uuid')
     id: string;
 
-    @Column('text', { unique: true })
+    @Column('text')
     idClienteSeguro: string;
 
-    @Column('text', { unique: true })
+    @Column('text')
     idCliente: string;
 
     @Column('date')
