@@ -19,8 +19,8 @@ export class RolesService {
     return await this.roleRepository.save(role);
   }
 
-  obtenerRoles() {
-    return `This action returns all roles`;
+  async obtenerRoles() {
+    return await this.roleRepository.find();
   }
 
   obtenerRolPorId(id: number) {
