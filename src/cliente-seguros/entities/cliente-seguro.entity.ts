@@ -1,38 +1,42 @@
-import { Cliente } from "src/clientes/entities/cliente.entity";
-import { Seguro } from "src/seguro/entities/seguro.entity";
-import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
+import { Cliente } from 'src/clientes/entities/cliente.entity';
+import { Seguro } from 'src/seguro/entities/seguro.entity';
+import {
+  Column,
+  Entity,
+  JoinColumn,
+  ManyToOne,
+  PrimaryGeneratedColumn,
+} from 'typeorm';
 
 @Entity()
 export class ClienteSeguro {
-    @PrimaryGeneratedColumn('uuid')
-    id: string;
-    
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
 
-    @Column('json')
-    beneficiarios: Record<string, any>; // Cambiado a 'json' para almacenar un array de objetos
+  @Column('json', { nullable: true })
+  beneficiarios: Record<string, any>; // Cambiado a 'json' para almacenar un array de objetos
 
-    @Column('json')
-    preexistenciaMedica: Record<string, any>; // Cambiado a 'json' para almacenar un array de objetos
+  @Column('json', { nullable: true })
+  preexistenciaMedica: Record<string, any>; // Cambiado a 'json' para almacenar un array de objetos
 
-    @Column('boolean')
-    pago: boolean;   
-    
-    @Column('date')
-    fechaFinContrato: Date;
+  @Column('boolean')
+  pago: boolean;
 
-    @Column('date')
-    fechaInicioContrato: Date;
-    
-    @Column('date')
-    fechaProximoPago: Date;
-    
+  @Column('date', { nullable: true })
+  fechaFinContrato: Date;
 
-//conexiones entre tablas 
-    @ManyToOne(() => Cliente, cliente => cliente.segurosCliente)
-    @JoinColumn({ name: 'idCliente' })
-    cliente: Cliente;
+  @Column('date', { nullable: true })
+  fechaInicioContrato: Date;
 
-    @ManyToOne(() => Seguro, seguro => seguro.clientesSeguro)
-    @JoinColumn({ name: 'idSeguro' })
-    seguro: Seguro;
+  @Column('date', { nullable: true })
+  fechaProximoPago: Date;
+
+  //conexiones entre tablas
+  @ManyToOne(() => Cliente, (cliente) => cliente.segurosCliente)
+  @JoinColumn({ name: 'idCliente' })
+  cliente: Cliente;
+
+  @ManyToOne(() => Seguro, (seguro) => seguro.clientesSeguro)
+  @JoinColumn({ name: 'idSeguro' })
+  seguro: Seguro;
 }

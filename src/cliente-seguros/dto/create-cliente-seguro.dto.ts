@@ -1,33 +1,44 @@
-import { Type } from "class-transformer";
-import { IsArray, IsBoolean, IsDate, IsObject, IsString, IsUUID } from "class-validator";
+import { Type } from 'class-transformer';
+import {
+  IsArray,
+  IsBoolean,
+  IsDate,
+  IsObject,
+  IsOptional,
+  IsString,
+  IsUUID,
+} from 'class-validator';
 
 export class CreateClienteSeguroDto {
-@IsUUID()
-    idCliente: string;
+  @IsUUID()
+  idCliente: string;
 
-    @IsUUID()
-    idSeguro: string;
+  @IsUUID()
+  idSeguro: string;
 
-    @IsArray()
-    @IsString({ each: true })
-    beneficiarios: string[]; // Array de nombres de beneficiarios
+  @IsArray()
+  @IsString({ each: true })
+  beneficiarios: string[]; // Array de nombres de beneficiarios
 
-    @IsObject()
-    preexistenciaMedica: Record<string, boolean>; // Objeto con preexistencias médicas
+  @IsObject()
+  @IsOptional()
+  preexistenciaMedica: Record<string, boolean>; // Objeto con preexistencias médicas
 
-    @IsBoolean()
-    pago: boolean;
+  @IsBoolean()
+  pago: boolean;
 
-    @IsDate()
-    @Type(() => Date)
-    fechaFinContrato: Date;
+  @IsDate()
+  @Type(() => Date)
+  @IsOptional()
+  fechaFinContrato: Date;
 
-    @IsDate()
-    @Type(() => Date)
-    fechaInicioContrato: Date;
+  @IsDate()
+  @Type(() => Date)
+  @IsOptional()
+  fechaInicioContrato: Date;
 
-    @IsDate()
-    @Type(() => Date)
-    fechaProximoPago: Date;
-
+  @IsDate()
+  @Type(() => Date)
+  @IsOptional()
+  fechaProximoPago: Date;
 }
