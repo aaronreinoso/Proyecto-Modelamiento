@@ -21,4 +21,13 @@ export class CreateClienteSeguroDto {
     @IsDate()
     @Type(() => Date)
     fechaFinContrato: Date;
+
+    @IsDate()
+    @Type(() => Date)
+    fechaInicioContrato: Date;
+
+    @IsDate()
+    @Type(() => Date)
+    fechaProximoPago: Date;
+
 }

@@ -44,14 +44,18 @@ export class ClienteSegurosService {
       const clienteSeguro =this.clienteSeguroRepository.create({
         cliente,
         seguro,
-        beneficiarios: createClienteSeguroDto.beneficiarios,
-        preexistenciaMedica: createClienteSeguroDto.preexistenciaMedica,
+        beneficiarios: ["beneficiari1o", "beneficiario2"],
+        preexistenciaMedica: {cancer: true, diabetes: false},
         pago: false,
         fechaFinContrato: createClienteSeguroDto.fechaFinContrato,
+        fechaInicioContrato: createClienteSeguroDto.fechaInicioContrato,
+        fechaProximoPago: createClienteSeguroDto.fechaProximoPago,
       });
 
-    return 'This action adds a new clienteSeguro';
-    }catch (error) {
+      // guardar clienteSeguro
+      
+    return this.clienteSeguroRepository.save(clienteSeguro);
+    } catch (error) {
       handleError(error, this.logger);
     }
   }
