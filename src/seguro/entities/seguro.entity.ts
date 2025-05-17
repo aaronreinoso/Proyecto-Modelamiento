@@ -1,4 +1,5 @@
-import { Column, Entity, PrimaryGeneratedColumn } from "typeorm";
+import { ClienteSeguro } from "src/cliente-seguros/entities/cliente-seguro.entity";
+import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from "typeorm";
 @Entity()
 export class Seguro {
     @PrimaryGeneratedColumn('uuid')
@@ -21,4 +22,8 @@ export class Seguro {
 
     @Column('float')
     valoraPagar: number;
+    
+    // Relaciones con otras tablas
+    @OneToMany(() => ClienteSeguro, clienteSeguro => clienteSeguro.seguro)
+    clientesSeguro: ClienteSeguro[];
 }

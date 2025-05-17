@@ -1,4 +1,5 @@
-import { Column, Entity, PrimaryGeneratedColumn } from "typeorm";
+import { ClienteSeguro } from "src/cliente-seguros/entities/cliente-seguro.entity";
+import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from "typeorm";
 
 @Entity()
 export class Cliente {
@@ -27,5 +28,8 @@ export class Cliente {
 
     @Column('text')
     estadoCivil: string;
-
+    
+    // Relaciones con otras tablas
+    @OneToMany(() => ClienteSeguro, clienteSeguro => clienteSeguro.cliente)
+    segurosCliente: ClienteSeguro[];
 }
