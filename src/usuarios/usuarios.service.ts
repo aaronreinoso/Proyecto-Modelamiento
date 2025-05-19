@@ -19,17 +19,21 @@ export class UsuariosService {
   ){}
 
   async crearUsuario(createUsuarioDto: CreateUsuarioDto) {
-    try{
-    const usuario = this.usuarioRepository.create(createUsuarioDto);
-    return await this.usuarioRepository.save(usuario);
-    }catch (error) {
+    try {
+      const usuario = this.usuarioRepository.create(createUsuarioDto);
+      return await this.usuarioRepository.save(usuario);
+    } catch (error) {
       handleError(error, this.logger); //capturar el error
     }
   }
 
-  obtenerUsuarios() {
-    return `This action returns all usuarios`;
+  async obtenerUsuarios() {
+  try {
+    return await this.usuarioRepository.find();
+  } catch (error) {
+    handleError(error, this.logger);
   }
+}
 
   findOne(id: number) {
     return `This action returns a #${id} usuario`;
