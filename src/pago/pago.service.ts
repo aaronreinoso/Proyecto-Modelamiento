@@ -5,7 +5,7 @@ import { CreatePagoDto } from './dto/create-pago.dto';
 import { UpdatePagoDto } from './dto/update-pago.dto';
 import { Pago } from './entities/pago.entity';
 import { Cliente } from 'src/clientes/entities/cliente.entity';
-import { ClienteSeguros} from 'src/clientes/entities/cliente-seguros.entity';
+import { ClienteSeguro} from 'src/cliente-seguros/entities/cliente-seguro.entity';
 import { handleError } from 'src/utils/handleError';
 
 @Injectable()
@@ -19,8 +19,8 @@ export class PagoService {
     @InjectRepository(Cliente)
     private readonly clienteRepository: Repository<Cliente>,
 
-    @InjectRepository(ClienteSeguros)
-    private readonly clienteSeguroRepository: Repository<ClienteSeguros>,
+    @InjectRepository(ClienteSeguro)
+    private readonly clienteSeguroRepository: Repository<ClienteSeguro>,
   ) {}
 
   async crearPago(createPagoDto: CreatePagoDto) {
