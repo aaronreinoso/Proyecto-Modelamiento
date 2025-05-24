@@ -1,5 +1,5 @@
 import { RolUsuario } from "src/rol-usuarios/entities/rol-usuario.entity";
-import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from "typeorm";
+import { Column, Entity, JoinColumn, OneToMany, PrimaryGeneratedColumn } from "typeorm";
 
 @Entity()
 export class Usuario {
@@ -21,5 +21,6 @@ export class Usuario {
     idCliente: string;
 
     @OneToMany(() => RolUsuario, rolUsuario => rolUsuario.usuario)
+    @JoinColumn({ name: 'idRolUsuario' })
     rolesUsuario: RolUsuario[];
 }

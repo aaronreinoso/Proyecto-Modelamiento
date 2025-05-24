@@ -57,8 +57,31 @@ export class RolUsuariosService {
     });
   }
 
-  update(id: number, updateRolUsuarioDto: UpdateRolUsuarioDto) {
-    return `This action updates a #${id} rolUsuario`;
+  //paso idUsuario y el rol que quiero asignar
+  async actualizarRolUsuario(idUsuario: string, updateRolUsuarioDto: UpdateRolUsuarioDto) {
+    try{
+      //busco el rolUsuario por el idUsuario
+    const rolUsuario = await this.rolUsuarioRepository.findOne({where: { usuario: { id: idUsuario } },
+      relations: ['usuario', 'role'],
+    });
+    if (!rolUsuario) {
+      throw new Error('Rol de usuario no encontrado');
+    }
+     // cambio el rol de usuario
+   
+      const role = await this.roleRepository.findOne({
+        where: { id: updateRolUsuarioDto.idRol },
+      });
+      if (!role) {
+        throw new Error('Rol no encontrado');
+      }
+      rolUsuario.role = role;
+    
+
+    return await this.rolUsuarioRepository.save(rolUsuario); 
+    }catch (error) {
+      handleError(error, this.logger);
+    }
   }
 
   remove(id: number) {
