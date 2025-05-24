@@ -23,7 +23,7 @@ export class PagoService {
     private readonly clienteSeguroRepository: Repository<ClienteSeguro>,
   ) {}
 
-  async crearPago(createPagoDto: CreatePagoDto) {
+  async realizarPago(createPagoDto: CreatePagoDto) {
     try {
       const { idCliente, idClienteSeguro, fecha } = createPagoDto;
 
@@ -36,10 +36,36 @@ export class PagoService {
 
       const clienteSeguro = await this.clienteSeguroRepository.findOne({
         where: { id: idClienteSeguro },
+        relations: ['seguro'],  //recuperar el seguro para acceder a la fechaFinContrato y frecuencia
       });
       if (!clienteSeguro) {
-        throw new Error('ClienteSeguro no encontrado');
+        throw new Error('ClienteSeguro no encontrado (no tiene contrato)');
       }
+
+      //Cambiar el estado de pago
+      clienteSeguro.pago = true;
+
+      
+
+      /*Actualizar Fecha de proximo pago
+      const fechaPago = new Date(fecha);
+      switch (clienteSeguro.seguro.tipoPago.toLowerCase()) {
+        case 'mensual':
+          clienteSeguro.fechaProximoPago = new Date(new Date(fechaPago).setMonth(fechaPago.getMonth() + 1));
+          break;
+        case 'trimestral':
+          clienteSeguro.fechaProximoPago = new Date(new Date(fechaPago).setMonth(fechaPago.getMonth() + 3));
+          break;
+        case 'anual':
+          clienteSeguro.fechaProximoPago = new Date(new Date(fechaPago).setFullYear(fechaPago.getFullYear() + 1));
+          break;
+        default:
+          // Si no se reconoce el tipoPago, por defecto mensual
+          clienteSeguro.fechaProximoPago = new Date(new Date(fechaPago).setMonth(fechaPago.getMonth() + 1));
+    }
+          */
+    
+
 
       const nuevoPago = this.pagoRepository.create({
         idCliente,

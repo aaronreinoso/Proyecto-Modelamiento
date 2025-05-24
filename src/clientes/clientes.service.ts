@@ -15,12 +15,12 @@ export class ClientesService {
     @InjectRepository(Cliente)
     private readonly clienteRepository: Repository<Cliente>,
   ) { }
-    
-  async crearUsuario(createClienteDto: CreateClienteDto) {
-    try{
-    const cliente = this.clienteRepository.create(createClienteDto);
-    return await this.clienteRepository.save(cliente);
-    }catch (error) {
+
+  async crearCliente(createClienteDto: CreateClienteDto) {
+    try {
+      const cliente = this.clienteRepository.create(createClienteDto);
+      return await this.clienteRepository.save(cliente);
+    } catch (error) {
       handleError(error, this.logger);
     }
   }
@@ -33,9 +33,23 @@ export class ClientesService {
     return `This action returns a #${id} cliente`;
   }
 
-  update(id: number, updateClienteDto: UpdateClienteDto) {
-    return `This action updates a #${id} cliente`;
+  async actualizarCliente(id: string, updateClienteDto: UpdateClienteDto) {
+    try {
+      if ('cedula' in updateClienteDto) {
+        throw new Error('No se puede actualizar cédula o fecha de nacimiento');
+      }
+      const cliente = await this.clienteRepository.findOne({ where: { id: id } });
+      if (!cliente) {
+        throw new Error('Cliente no encontrado');
+      }
+
+      await this.clienteRepository.update(id, updateClienteDto);
+
+      // Retornar el cliente actualizado
+      return this.clienteRepository.findOne({ where: { id: id } });
+    } catch (error) { handleError(error, this.logger); }
   }
+
 
   remove(id: number) {
     return `This action removes a #${id} cliente`;

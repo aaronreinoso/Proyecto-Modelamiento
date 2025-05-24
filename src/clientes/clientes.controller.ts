@@ -8,8 +8,8 @@ export class ClientesController {
   constructor(private readonly clientesService: ClientesService) {}
 
   @Post()
-  crearUsuario(@Body() createClienteDto: CreateClienteDto) {
-    return this.clientesService.crearUsuario(createClienteDto);
+  crearCliente(@Body() createClienteDto: CreateClienteDto) {
+    return this.clientesService.crearCliente(createClienteDto);
   }
 
   @Get()
@@ -23,8 +23,8 @@ export class ClientesController {
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateClienteDto: UpdateClienteDto) {
-    return this.clientesService.update(+id, updateClienteDto);
+  actualizarCliente(@Param('id') id: string, @Body() updateClienteDto: UpdateClienteDto) {
+    return this.clientesService.actualizarCliente(id, updateClienteDto);
   }
 
   @Delete(':id')

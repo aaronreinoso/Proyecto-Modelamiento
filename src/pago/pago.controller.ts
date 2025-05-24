@@ -8,8 +8,8 @@ export class PagoController {
   constructor(private readonly pagoService: PagoService) {}
 
   @Post()
-  crearPago(@Body() createPagoDto: CreatePagoDto) {
-    return this.pagoService.crearPago(createPagoDto);
+  realizarPago(@Body() createPagoDto: CreatePagoDto) {
+    return this.pagoService.realizarPago(createPagoDto);
   }
 
   @Get()
