@@ -4,25 +4,42 @@ import { UpdateRoleDto } from './dto/update-role.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Role } from './entities/role.entity';
 import { Repository } from 'typeorm';
+import { handleError } from 'src/utils/handleError';
+import { Logger } from '@nestjs/common';
 
 @Injectable()
 export class RolesService {
+  private readonly logger = new Logger(RolesService.name);
 
   constructor(
     @InjectRepository(Role)
     private readonly roleRepository: Repository<Role>,
-  ) { }
-
+  ) {}
 
   async crearRol(createRoleDto: CreateRoleDto) {
-    const role = this.roleRepository.create(createRoleDto);
-    return await this.roleRepository.save(role);
+    try {
+      const roleExistente = await this.roleRepository.findOne({
+        where: { nombreRol: createRoleDto.nombreRol },
+      });
+
+      if (roleExistente) {
+        throw new Error('Ya existe un rol con ese nombre');
+      }
+
+      const role = this.roleRepository.create(createRoleDto);
+      return await this.roleRepository.save(role);
+    } catch (error) {
+      handleError(error, this.logger);
+    }
   }
 
   async obtenerRoles() {
-    return await this.roleRepository.find();
+    try {
+      return await this.roleRepository.find({ relations: ['usuariosRole'] });
+    } catch (error) {
+      handleError(error, this.logger);
+    }
   }
-
   obtenerRolPorId(id: number) {
     return `This action returns a #${id} role`;
   }

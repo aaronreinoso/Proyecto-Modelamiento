@@ -6,11 +6,9 @@ import { RolesModule } from './roles/roles.module';
 import { RolUsuariosModule } from './rol-usuarios/rol-usuarios.module';
 import { BeneficiosModule } from './beneficios/beneficios.module';
 import { CoberturaModule } from './cobertura/cobertura.module';
-import { HistorialPagoModule } from './historial-pago/historial-pago.module';
 import { ClientesModule } from './clientes/clientes.module';
 import { SeguroModule } from './seguro/seguro.module';
 import { ReembolzosModule } from './reembolzos/reembolzos.module';
-import { ClienteSegurosModule } from './cliente-seguros/cliente-seguros.module';
 import { ArchivoReembolzosModule } from './archivo-reembolzos/archivo-reembolzos.module';
 
 @Module({
@@ -38,15 +36,11 @@ import { ArchivoReembolzosModule } from './archivo-reembolzos/archivo-reembolzos
 
     CoberturaModule,
 
-    HistorialPagoModule,
-
     ClientesModule,
 
     SeguroModule,
 
     ReembolzosModule,
-
-    ClienteSegurosModule,
 
     ArchivoReembolzosModule,
   ],

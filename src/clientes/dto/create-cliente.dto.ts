@@ -1,10 +1,9 @@
-import { IsDateString, IsIn, IsNotEmpty, IsString, Max, Min } from 'class-validator';
+import { IsDateString, IsIn, IsNotEmpty, IsString, Length, Max, Min } from 'class-validator';
 
 export class CreateClienteDto {
     @IsString()
     @IsNotEmpty()
-    @Min(10)
-    @Max(10)
+    @Length(10, 10)
     cedula: string;
 
     @IsString()
