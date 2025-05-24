@@ -18,6 +18,44 @@ export class UsuariosService {
     private readonly rolUsuarioService: RolUsuariosService,
   )  { }
 
+  async login(loginDto: LoginUsuarioDto): Promise<{
+    id: string;
+    roles: { id: string; nombreRol: string }[];
+  }> {
+    const { correo, contrasenia } = loginDto;
+
+    try {
+      // Cargamos rolesUsuario junto con la entidad Role
+      const user = await this.usuarioRepository.findOne({
+        where: { correo },
+        relations: ['rolesUsuario', 'rolesUsuario.role'],
+      });
+
+      if (!user || user.contrasenia !== contrasenia) {
+        throw new UnauthorizedException('Correo o contraseña inválidos');
+      }
+
+      // Mapeamos sólo id y nombreRol de cada role
+      const roles = user.rolesUsuario.map(ru => ({
+        id: ru.role.id,
+        nombreRol: ru.role.nombreRol,
+      }));
+
+      // Devolvemos únicamente id de usuario y el arreglo roles
+      return {
+        id: user.id,
+        roles,
+      };
+
+    } catch (error) {
+      if (error instanceof UnauthorizedException) {
+        throw error;
+      }
+      this.logger.error('Error en login de usuario', error.stack);
+      throw new InternalServerErrorException('Error inesperado, revisar logs en el servidor');
+    }
+  }
+
   async crearUsuario(createUsuarioDto: CreateUsuarioDto) {
     try  {
       
