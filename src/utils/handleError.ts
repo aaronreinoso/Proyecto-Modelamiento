@@ -7,6 +7,9 @@ export function handleError(error: any, logger:any): string {
 
 
     }
+    if (error.code === '23503') {
+        throw new BadRequestException(error.detail);
+    }
     logger.error(error);
-    throw new InternalServerErrorException("Error inesperado revisar logs")
+    throw new InternalServerErrorException(error || "Error inesperado revisar logs")
 }

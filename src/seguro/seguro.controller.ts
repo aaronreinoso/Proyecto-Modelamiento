@@ -7,7 +7,7 @@ import { UpdateSeguroDto } from './dto/update-seguro.dto';
 export class SeguroController {
   constructor(private readonly seguroService: SeguroService) {}
 
-  @Post()
+  @Post('crear')
   crearSeguro(@Body() createSeguroDto: CreateSeguroDto) {
     return this.seguroService.crearSeguro(createSeguroDto);
   }

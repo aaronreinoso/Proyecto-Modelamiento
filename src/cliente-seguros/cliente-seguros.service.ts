@@ -44,9 +44,9 @@ export class ClienteSegurosService {
       const clienteSeguro =this.clienteSeguroRepository.create({
         cliente,
         seguro,
-        beneficiarios: ["beneficiari1o", "beneficiario2"],
-        preexistenciaMedica: {cancer: true, diabetes: false},
-        pago: false,
+        beneficiarios: createClienteSeguroDto.beneficiarios,
+        preexistenciaMedica: createClienteSeguroDto.preexistenciaMedica,
+        pago: createClienteSeguroDto.pago,
         fechaFinContrato: createClienteSeguroDto.fechaFinContrato,
         fechaInicioContrato: createClienteSeguroDto.fechaInicioContrato,
         fechaProximoPago: createClienteSeguroDto.fechaProximoPago,

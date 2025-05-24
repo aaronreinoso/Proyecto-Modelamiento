@@ -2,6 +2,7 @@ import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/commo
 import { UsuariosService } from './usuarios.service';
 import { CreateUsuarioDto } from './dto/create-usuario.dto';
 import { UpdateUsuarioDto } from './dto/update-usuario.dto';
+import { LoginUsuarioDto } from './dto/login-usuario.dto';
 
 @Controller('usuarios')
 export class UsuariosController {
@@ -10,6 +11,12 @@ export class UsuariosController {
   @Post()
   crearUsuario(@Body() createUsuarioDto: CreateUsuarioDto) {
     return this.usuariosService.crearUsuario(createUsuarioDto);
+  }
+
+  // Nuevo endpoint para login
+  @Post('login')
+  async login(@Body() loginDto: LoginUsuarioDto) {
+    return this.usuariosService.login(loginDto);
   }
 
   @Get()
