@@ -64,7 +64,9 @@ export class UsuariosService {
   }
 
   obtenerUsuarios() {
-    return `This action returns all usuarios`;
+    return this.usuarioRepository.find({
+      relations: ['rolesUsuario', 'rolesUsuario.role'],
+    });
   }
 
   findOne(id: number) {
