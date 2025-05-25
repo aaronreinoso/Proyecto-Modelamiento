@@ -1,4 +1,4 @@
-import { IsOptional, IsString } from "class-validator";
+import { IsOptional, IsString, IsUUID } from "class-validator";
 
 export class CreateUsuarioDto {
     @IsString()
@@ -6,8 +6,14 @@ export class CreateUsuarioDto {
 
     @IsString()
     contrasenia: string;
+    
 
-    @IsString()
+    @IsUUID()
     @IsOptional()
     idCliente?: string;
+
+    //este campo es para asignar el rol al usuario
+    @IsUUID()
+    idRol: string;
+
 }

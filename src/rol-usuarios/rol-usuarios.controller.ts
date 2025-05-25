@@ -39,11 +39,11 @@ export class RolUsuariosController {
   }
 
   @Patch(':id')
-  update(
+  actualizarRolUsuario(
     @Param('id') id: string,
     @Body() updateRolUsuarioDto: UpdateRolUsuarioDto,
   ) {
-    return this.rolUsuariosService.update(+id, updateRolUsuarioDto);
+    return this.rolUsuariosService.actualizarRolUsuario(id, updateRolUsuarioDto);
   }
 
   @Delete(':id')
