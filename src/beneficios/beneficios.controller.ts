@@ -19,7 +19,7 @@ export class BeneficiosController {
 
   @Get(':id')
   obtenerBeneficioPorId(@Param('id') id: string) {
-    return this.beneficiosService.ObtenerBeneficiosPorId(+id);
+    return this.beneficiosService.obtenerBeneficioPorId(id);
   }
 
   @Patch(':id')
