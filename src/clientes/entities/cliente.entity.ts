@@ -28,6 +28,13 @@ export class Cliente {
 
     @Column('text')
     estadoCivil: string;
+
+    @Column('text',{unique: true})
+    correo: string;
+
+    @Column('text',)
+    contrasenia: string;
+
     
     // Relaciones con otras tablas
     @OneToMany(() => ClienteSeguro, clienteSeguro => clienteSeguro.cliente)

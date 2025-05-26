@@ -7,6 +7,8 @@ import { Repository } from 'typeorm';
 import { handleError } from 'src/utils/handleError';
 import { RolUsuariosService } from 'src/rol-usuarios/rol-usuarios.service';
 import { LoginUsuarioDto } from './dto/login-usuario.dto';
+import { Cliente } from 'src/clientes/entities/cliente.entity';
+import { Role } from 'src/roles/entities/role.entity';
 
 @Injectable()
 export class UsuariosService {
@@ -16,7 +18,13 @@ export class UsuariosService {
     @InjectRepository(Usuario)
     private readonly usuarioRepository: Repository<Usuario>,
     private readonly rolUsuarioService: RolUsuariosService,
-  )  { }
+
+    @InjectRepository(Cliente)
+    private readonly clienteRepository: Repository<Cliente>,
+
+    @InjectRepository(Role)
+    private readonly roleRepository: Repository<Role>,
+  ) { }
 
   async login(loginDto: LoginUsuarioDto): Promise<{
     id: string;
@@ -57,37 +65,64 @@ export class UsuariosService {
   }
 
   async crearUsuario(createUsuarioDto: CreateUsuarioDto) {
-    try  {
-      
-        const usuario = this.usuarioRepository.create(createUsuarioDto);
-        await this.usuarioRepository.save(usuario);
+  try {
+    // 1. Buscar cliente existente por correo
+    const cliente = await this.clienteRepository.findOne({
+      where: { correo: createUsuarioDto.correo },
+    });
 
+    // 2. Crear usuario
+    const usuario = this.usuarioRepository.create({
+      //esto es un if corto y mas entendible
+      correo: cliente ? cliente.correo : createUsuarioDto.correo,
+      contrasenia: cliente ? cliente.contrasenia : createUsuarioDto.contrasenia,
+      idCliente: cliente?.id
+    });
 
-      const rolUsuarioDto = {
-        idUsuario: usuario.id,
-        idRol: createUsuarioDto.idRol,
-      };
-      this.rolUsuarioService.asignarRolAUsuario(rolUsuarioDto);
-      return {
-        ...usuario,
-        contrasenia: undefined, // No devolver la contraseña
-        idRol: createUsuarioDto.idRol,
+    const usuarioGuardado = await this.usuarioRepository.save(usuario);
+
+    // 3. Asignar rol principal (del DTO)
+    await this.rolUsuarioService.asignarRolAUsuario({
+      idUsuario: usuarioGuardado.id,
+      idRol: createUsuarioDto.idRol
+    });
+
+    // 4. Si viene de cliente, asignar también rol 'cliente'
+    if (cliente) {
+      const rolCliente = await this.roleRepository.findOne({
+        where: { nombreRol: 'cliente' },
+      });
+
+      if (rolCliente) {
+        await this.rolUsuarioService.asignarRolAUsuario({
+          idUsuario: usuarioGuardado.id,
+          idRol: rolCliente.id
+        });
       }
-
-    }  catch (error) {
-      handleError(error, this.logger); //capturar el error
     }
+
+    // 5. Retornar respuesta sin contraseña
+    const { contrasenia, ...result } = usuarioGuardado;
+    return {
+      ...result,
+      roles: [createUsuarioDto.idRol, ...(cliente ? ['cliente'] : [])]
+    };
+
+  } catch (error) {
+    handleError(error, this.logger);
+    throw new Error('Error al crear usuario: ' + error.message);
   }
+}
 
   async obtenerUsuarios() {
     try {
-      const usuarios= await this.usuarioRepository.find({
+      const usuarios = await this.usuarioRepository.find({
         relations: ['rolesUsuario', 'rolesUsuario.role'],
       });
 
       return usuarios.map((usuario) => ({
-      correo: usuario.correo,
-      rol: usuario.rolesUsuario[0]?.role.nombreRol
+        correo: usuario.correo,
+        rol: usuario.rolesUsuario[0]?.role.nombreRol
       }));
     } catch (error) {
       handleError(error, this.logger);
@@ -100,7 +135,7 @@ export class UsuariosService {
 
   async actualizarUsuario(id: string, updateUsuarioDto: UpdateUsuarioDto) {
     try {
-      
+
       const usuario = await this.usuarioRepository.findOne({ where: { id }, });
       if (!usuario) {
         throw new Error('Usuario no encontrado');
