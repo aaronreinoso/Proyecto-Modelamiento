@@ -1,4 +1,4 @@
-import { IsEmail, IsOptional, IsString, IsUUID } from "class-validator";
+import { IsBoolean, IsEmail, IsOptional, IsString, IsUUID } from "class-validator";
 
 export class CreateUsuarioDto {
     @IsEmail()
@@ -11,6 +11,9 @@ export class CreateUsuarioDto {
     @IsUUID()
     @IsOptional()
     idCliente?: string;
+
+    @IsBoolean()
+    isActive: boolean;
 
     //este campo es para asignar el rol al usuario
     @IsUUID()

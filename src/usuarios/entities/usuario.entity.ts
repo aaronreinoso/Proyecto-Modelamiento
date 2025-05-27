@@ -20,6 +20,10 @@ export class Usuario {
     })
     idCliente: string;
 
+    @Column('boolean', {
+        default: true,})
+    isActive: boolean;
+
     @OneToMany(() => RolUsuario, rolUsuario => rolUsuario.usuario)
     @JoinColumn({ name: 'idRolUsuario' })
     rolesUsuario: RolUsuario[];

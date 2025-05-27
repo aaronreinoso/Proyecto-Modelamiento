@@ -166,7 +166,18 @@ export class UsuariosService {
     }
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} usuario`;
+  async cambiarEstado(id: string) {
+    try{
+      const usuario = await this.usuarioRepository.findOne({ where: { id : id} });
+      if (!usuario) {
+        throw new Error('Usuario no encontrado');
+      }
+      
+      usuario.isActive = !usuario.isActive;
+      return await this.usuarioRepository.save(usuario);
+      
+    }catch (error) {
+      handleError(error, this.logger);
+    }
   }
 }

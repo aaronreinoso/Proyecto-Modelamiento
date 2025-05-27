@@ -35,7 +35,7 @@ export class UsuariosController {
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.usuariosService.remove(+id);
+  cambiarEstado(@Param('id') id: string) {
+    return this.usuariosService.cambiarEstado(id);
   }
 }
