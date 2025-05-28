@@ -3,7 +3,7 @@ import { CreateRoleDto } from './dto/create-role.dto';
 import { UpdateRoleDto } from './dto/update-role.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Role } from './entities/role.entity';
-import { Repository } from 'typeorm';
+import { Repository, Not } from 'typeorm';
 import { handleError } from 'src/utils/handleError';
 import { Logger } from '@nestjs/common';
 
@@ -35,7 +35,11 @@ export class RolesService {
 
   async obtenerRoles() {
     try {
-      return await this.roleRepository.find({ relations: ['usuariosRole'] });
+      // Import Not from typeorm at the top: import { Not } from 'typeorm';
+      return await this.roleRepository.find({
+        relations: ['usuariosRole'],
+        where: { nombreRol: Not('Cliente') },
+      });
     } catch (error) {
       handleError(error, this.logger);
     }

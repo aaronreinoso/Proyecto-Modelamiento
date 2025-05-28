@@ -1,4 +1,9 @@
-import { Injectable, InternalServerErrorException, Logger, UnauthorizedException } from '@nestjs/common';
+import {
+  Injectable,
+  InternalServerErrorException,
+  Logger,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { CreateUsuarioDto } from './dto/create-usuario.dto';
 import { UpdateUsuarioDto } from './dto/update-usuario.dto';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -24,7 +29,7 @@ export class UsuariosService {
 
     @InjectRepository(Role)
     private readonly roleRepository: Repository<Role>,
-  ) { }
+  ) {}
 
   async login(loginDto: LoginUsuarioDto): Promise<{
     id: string;
@@ -44,7 +49,7 @@ export class UsuariosService {
       }
 
       // Mapeamos sólo id y nombreRol de cada role
-      const roles = user.rolesUsuario.map(ru => ({
+      const roles = user.rolesUsuario.map((ru) => ({
         id: ru.role.id,
         nombreRol: ru.role.nombreRol,
       }));
@@ -54,65 +59,67 @@ export class UsuariosService {
         id: user.id,
         roles,
       };
-
     } catch (error) {
       if (error instanceof UnauthorizedException) {
         throw error;
       }
       this.logger.error('Error en login de usuario', error.stack);
-      throw new InternalServerErrorException('Error inesperado, revisar logs en el servidor');
+      throw new InternalServerErrorException(
+        'Error inesperado, revisar logs en el servidor',
+      );
     }
   }
 
   async crearUsuario(createUsuarioDto: CreateUsuarioDto) {
-  try {
-    // 1. Buscar cliente existente por correo
-    const cliente = await this.clienteRepository.findOne({
-      where: { correo: createUsuarioDto.correo },
-    });
-
-    // 2. Crear usuario
-    const usuario = this.usuarioRepository.create({
-      //esto es un if corto y mas entendible
-      correo: cliente ? cliente.correo : createUsuarioDto.correo,
-      contrasenia: cliente ? cliente.contrasenia : createUsuarioDto.contrasenia,
-      idCliente: cliente?.id
-    });
-
-    const usuarioGuardado = await this.usuarioRepository.save(usuario);
-
-    // 3. Asignar rol principal (del DTO)
-    await this.rolUsuarioService.asignarRolAUsuario({
-      idUsuario: usuarioGuardado.id,
-      idRol: createUsuarioDto.idRol
-    });
-
-    // 4. Si viene de cliente, asignar también rol 'cliente'
-    if (cliente) {
-      const rolCliente = await this.roleRepository.findOne({
-        where: { nombreRol: 'cliente' },
+    try {
+      // 1. Buscar cliente existente por correo
+      const cliente = await this.clienteRepository.findOne({
+        where: { correo: createUsuarioDto.correo },
       });
 
-      if (rolCliente) {
-        await this.rolUsuarioService.asignarRolAUsuario({
-          idUsuario: usuarioGuardado.id,
-          idRol: rolCliente.id
+      // 2. Crear usuario
+      const usuario = this.usuarioRepository.create({
+        //esto es un if corto y mas entendible
+        correo: cliente ? cliente.correo : createUsuarioDto.correo,
+        contrasenia: cliente
+          ? cliente.contrasenia
+          : createUsuarioDto.contrasenia,
+        idCliente: cliente?.id,
+      });
+
+      const usuarioGuardado = await this.usuarioRepository.save(usuario);
+
+      // 3. Asignar rol principal (del DTO)
+      await this.rolUsuarioService.asignarRolAUsuario({
+        idUsuario: usuarioGuardado.id,
+        idRol: createUsuarioDto.idRol,
+      });
+
+      // 4. Si viene de cliente, asignar también rol 'cliente'
+      if (cliente) {
+        const rolCliente = await this.roleRepository.findOne({
+          where: { nombreRol: 'cliente' },
         });
+
+        if (rolCliente) {
+          await this.rolUsuarioService.asignarRolAUsuario({
+            idUsuario: usuarioGuardado.id,
+            idRol: rolCliente.id,
+          });
+        }
       }
+
+      // 5. Retornar respuesta sin contraseña
+      const { contrasenia, ...result } = usuarioGuardado;
+      return {
+        ...result,
+        roles: [createUsuarioDto.idRol, ...(cliente ? ['cliente'] : [])],
+      };
+    } catch (error) {
+      handleError(error, this.logger);
+      throw new Error('Error al crear usuario: ' + error.message);
     }
-
-    // 5. Retornar respuesta sin contraseña
-    const { contrasenia, ...result } = usuarioGuardado;
-    return {
-      ...result,
-      roles: [createUsuarioDto.idRol, ...(cliente ? ['cliente'] : [])]
-    };
-
-  } catch (error) {
-    handleError(error, this.logger);
-    throw new Error('Error al crear usuario: ' + error.message);
   }
-}
 
   async obtenerUsuarios() {
     try {
@@ -121,8 +128,10 @@ export class UsuariosService {
       });
 
       return usuarios.map((usuario) => ({
+        id: usuario.id,
         correo: usuario.correo,
-        rol: usuario.rolesUsuario[0]?.role.nombreRol
+        rol: usuario.rolesUsuario[0]?.role.nombreRol,
+        isActive: usuario.isActive,
       }));
     } catch (error) {
       handleError(error, this.logger);
@@ -135,8 +144,7 @@ export class UsuariosService {
 
   async actualizarUsuario(id: string, updateUsuarioDto: UpdateUsuarioDto) {
     try {
-
-      const usuario = await this.usuarioRepository.findOne({ where: { id }, });
+      const usuario = await this.usuarioRepository.findOne({ where: { id } });
       if (!usuario) {
         throw new Error('Usuario no encontrado');
       }
@@ -148,7 +156,6 @@ export class UsuariosService {
       }
       await this.usuarioRepository.save(usuario);
 
-
       if (updateUsuarioDto.idRol) {
         await this.rolUsuarioService.actualizarRolUsuario(usuario.id, {
           idRol: updateUsuarioDto.idRol,
@@ -159,24 +166,24 @@ export class UsuariosService {
         ...usuario,
         contrasenia: undefined, // No devolver la contraseña
         idRol: updateUsuarioDto.idRol,
-      }
-
+      };
     } catch (error) {
       handleError(error, this.logger);
     }
   }
 
   async cambiarEstado(id: string) {
-    try{
-      const usuario = await this.usuarioRepository.findOne({ where: { id : id} });
+    try {
+      const usuario = await this.usuarioRepository.findOne({
+        where: { id: id },
+      });
       if (!usuario) {
         throw new Error('Usuario no encontrado');
       }
-      
+
       usuario.isActive = !usuario.isActive;
       return await this.usuarioRepository.save(usuario);
-      
-    }catch (error) {
+    } catch (error) {
       handleError(error, this.logger);
     }
   }
