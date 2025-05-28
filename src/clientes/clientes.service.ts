@@ -57,17 +57,19 @@ export class ClientesService {
   }
 
   async remove(id: string) {
-    try {
-      const result = await this.clienteRepository.delete(id);
-
-      if (result.affected === 0) {
-        throw new Error(`Cliente con ID ${id} no encontrado`);
-      }
-
-      return {
-        message: `Cliente con ID ${id} eliminado exitosamente`,
-      };
-    } catch (error) {
+    try{
+      const result = await this.clienteRepository.findOne({
+        where: {id}
+      });
+    
+    if (!result) {
+      throw new Error(`Cliente con ID ${id} no encontrado`);
+    }
+    await this.clienteRepository.remove(result);
+    return {
+      message: `Cliente con ID ${id} eliminado exitosamente`
+    };
+    }catch(error){
       handleError(error, this.logger);
     }
   }
