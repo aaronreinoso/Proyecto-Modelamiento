@@ -188,9 +188,14 @@ export class UsuariosService {
 
 
       return {
-        ...usuario,
-        contrasenia: undefined, // No devolver la contraseña
-        idRol: updateUsuarioDto.idRol,
+        // ...usuario,
+        // contrasenia: undefined, // No devolver la contraseña
+        // idRol: updateUsuarioDto.idRol,
+        id: usuario.id,
+        correo: usuario.correo,
+        rol: usuario.rolesUsuario.length > 0 ? usuario.rolesUsuario[0].role : null,
+        idCliente: usuario.idCliente,
+        isActive: usuario.isActive,
       };
     } catch (error) {
       handleError(error, this.logger);
