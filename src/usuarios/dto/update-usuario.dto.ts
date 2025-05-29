@@ -1,4 +1,17 @@
 import { PartialType } from '@nestjs/mapped-types';
 import { CreateUsuarioDto } from './create-usuario.dto';
+import { IsEmail, IsOptional, IsString, IsUUID } from 'class-validator';
 
-export class UpdateUsuarioDto extends PartialType(CreateUsuarioDto) {}
+export class UpdateUsuarioDto extends PartialType(CreateUsuarioDto) {
+  @IsEmail()
+  correo: string;
+
+  @IsString()
+  @IsOptional()
+  contrasenia: string;
+
+  //este campo es para asignar el rol al usuario
+  @IsUUID()
+  @IsOptional()
+  idRol: string;
+}

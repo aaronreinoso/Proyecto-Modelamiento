@@ -134,7 +134,7 @@ export class UsuariosService {
       return usuarios.map((usuario) => ({
         id: usuario.id,
         correo: usuario.correo,
-        rol: usuario.rolesUsuario[0]?.role.nombreRol,
+        rol: usuario.rolesUsuario[0].role,
         isActive: usuario.isActive,
       }));
     } catch (error) {
