@@ -14,7 +14,7 @@ import { LoginUsuarioDto } from './dto/login-usuario.dto';
 
 @Controller('usuarios')
 export class UsuariosController {
-  constructor(private readonly usuariosService: UsuariosService) {}
+  constructor(private readonly usuariosService: UsuariosService) { }
 
   @Post()
   crearUsuario(@Body() createUsuarioDto: CreateUsuarioDto) {
@@ -49,4 +49,10 @@ export class UsuariosController {
   cambiarEstado(@Param('id') id: string) {
     return this.usuariosService.cambiarEstado(id);
   }
+
+  @Delete(':id')
+  remove(@Param('id') id: string) {
+    return this.usuariosService.remove(id);
+  }
+
 }
