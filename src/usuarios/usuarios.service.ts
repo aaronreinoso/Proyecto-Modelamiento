@@ -70,7 +70,7 @@ export class UsuariosService {
       this.rolUsuarioService.asignarRolAUsuario(rolUsuarioDto);
       return {
         ...usuario,
-        contrasenia: undefined, // No devolver la contraseña
+        contrasenia: "******", // No devolver la contraseña
         idRol: createUsuarioDto.idRol,
       }
 
@@ -87,6 +87,7 @@ export class UsuariosService {
 
       return usuarios.map((usuario) => ({
       correo: usuario.correo,
+      contrasenia: "******",
       rol: usuario.rolesUsuario[0]?.role.nombreRol
       }));
     } catch (error) {
