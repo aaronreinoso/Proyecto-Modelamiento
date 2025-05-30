@@ -32,8 +32,8 @@ export class UsuariosService {
     private readonly roleRepository: Repository<Role>,
 
     @InjectRepository(RolUsuario)
-    private readonly rolUsuarioRepository: Repository<RolUsuario>
-  ) { }
+    private readonly rolUsuarioRepository: Repository<RolUsuario>,
+  ) {}
 
   async login(loginDto: LoginUsuarioDto): Promise<{
     id: string;
@@ -113,11 +113,19 @@ export class UsuariosService {
         }
       }
 
+      const rolesUsuario = await this.rolUsuarioRepository.find({
+        where: { usuario: { id: usuarioGuardado.id } },
+        relations: ['role'],
+      });
+
       // 5. Retornar respuesta sin contraseña
       const { contrasenia, ...result } = usuarioGuardado;
       return {
-        ...result,
-        roles: [createUsuarioDto.idRol, ...(cliente ? ['cliente'] : [])],
+        id: result.id,
+        correo: result.correo,
+        rol: rolesUsuario.length > 0 ? rolesUsuario[0].role : null,
+        idCliente: result.idCliente,
+        isActive: result.isActive,
       };
     } catch (error) {
       handleError(error, this.logger);
@@ -148,8 +156,10 @@ export class UsuariosService {
 
   async actualizarUsuario(id: string, updateUsuarioDto: UpdateUsuarioDto) {
     try {
-      const usuario = await this.usuarioRepository.findOne({ where: { id }, 
-        relations: ['rolesUsuario', 'rolesUsuario.role'] });
+      const usuario = await this.usuarioRepository.findOne({
+        where: { id },
+        relations: ['rolesUsuario', 'rolesUsuario.role'],
+      });
 
       if (!usuario) {
         throw new Error('Usuario no encontrado');
@@ -159,15 +169,18 @@ export class UsuariosService {
         usuario.contrasenia = updateUsuarioDto.contrasenia;
       }
 
-
-      if (updateUsuarioDto.correo && updateUsuarioDto.correo !== usuario.correo) {
-        // Verificar si el nuevo correo ya existe
+      if (
+        updateUsuarioDto.correo &&
+        updateUsuarioDto.correo !== usuario.correo
+      ) {
         const usuarioConMismoCorreo = await this.usuarioRepository.findOne({
-          where: { correo: updateUsuarioDto.correo }
+          where: { correo: updateUsuarioDto.correo },
         });
 
         if (usuarioConMismoCorreo && usuarioConMismoCorreo.id !== id) {
-          throw new Error('El correo electrónico ya está en uso por otro usuario');
+          throw new Error(
+            'El correo electrónico ya está en uso por otro usuario',
+          );
         }
 
         usuario.correo = updateUsuarioDto.correo;
@@ -175,33 +188,36 @@ export class UsuariosService {
 
       if (updateUsuarioDto.idRol) {
         if (usuario.rolesUsuario && usuario.rolesUsuario.length > 0) {
-          //rol existente 
-          const rolUsuario = usuario.rolesUsuario[0];
           await this.rolUsuarioService.actualizarRolUsuario(usuario.id, {
             idRol: updateUsuarioDto.idRol,
           });
         }
-
       }
 
       await this.usuarioRepository.save(usuario);
 
+      // Vuelve a cargar el usuario con las relaciones actualizadas para obtener el nuevo rol
+      const usuarioActualizado = await this.usuarioRepository.findOne({
+        where: { id },
+        relations: ['rolesUsuario', 'rolesUsuario.role'],
+      });
 
-      return {
-        // ...usuario,
-        // contrasenia: undefined, // No devolver la contraseña
-        // idRol: updateUsuarioDto.idRol,
-        id: usuario.id,
-        correo: usuario.correo,
-        rol: usuario.rolesUsuario.length > 0 ? usuario.rolesUsuario[0].role : null,
-        idCliente: usuario.idCliente,
-        isActive: usuario.isActive,
-      };
+      return usuarioActualizado
+        ? {
+            id: usuarioActualizado.id,
+            correo: usuarioActualizado.correo,
+            rol:
+              usuarioActualizado.rolesUsuario.length > 0
+                ? usuarioActualizado.rolesUsuario[0].role
+                : null,
+            idCliente: usuarioActualizado.idCliente,
+            isActive: usuarioActualizado.isActive,
+          }
+        : null;
     } catch (error) {
       handleError(error, this.logger);
     }
   }
-
   async cambiarEstado(id: string) {
     try {
       const usuario = await this.usuarioRepository.findOne({
@@ -218,32 +234,31 @@ export class UsuariosService {
     }
   }
 
-  async remove(id: string){
-    try{
+  async remove(id: string) {
+    try {
       const usuario = await this.usuarioRepository.findOne({
-        where:{id}, 
-      }, );
-      
-      if (!usuario){
-        throw new Error (`usuario no encontrado`);
+        where: { id },
+      });
+
+      if (!usuario) {
+        throw new Error(`usuario no encontrado`);
       }
 
       const rolUsuario = await this.rolUsuarioRepository.findOne({
-        where: {usuario: {id}}
+        where: { usuario: { id } },
       });
 
-      if(rolUsuario){
-      await this.rolUsuarioRepository.remove(rolUsuario);
+      if (rolUsuario) {
+        await this.rolUsuarioRepository.remove(rolUsuario);
       }
 
       await this.usuarioRepository.remove(usuario);
 
-      return{
-        message : `cliente con ID ${id} eliminado exitosamente`
-      }
-
-    }catch (error){
-      handleError(error,this.logger);
+      return {
+        message: `cliente con ID ${id} eliminado exitosamente`,
+      };
+    } catch (error) {
+      handleError(error, this.logger);
     }
   }
 }
