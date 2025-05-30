@@ -38,6 +38,7 @@ export class UsuariosService {
   async login(loginDto: LoginUsuarioDto): Promise<{
     id: string;
     roles: { id: string; nombreRol: string }[];
+    isActive: boolean;
   }> {
     const { correo, contrasenia } = loginDto;
 
@@ -62,6 +63,7 @@ export class UsuariosService {
       return {
         id: user.id,
         roles,
+        isActive: user.isActive,
       };
     } catch (error) {
       if (error instanceof UnauthorizedException) {
