@@ -1,29 +1,42 @@
-import { ClienteSeguro } from "src/cliente-seguros/entities/cliente-seguro.entity";
-import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from "typeorm";
+import { Beneficio } from 'src/beneficios/entities/beneficio.entity';
+import { ClienteSeguro } from 'src/cliente-seguros/entities/cliente-seguro.entity';
+import { Cobertura } from 'src/cobertura/entities/cobertura.entity';
+import { TipoSeguro } from 'src/tipo-seguro/entities/tipo-seguro.entity';
+import {
+  Column,
+  Entity,
+  JoinTable,
+  ManyToMany,
+  ManyToOne,
+  OneToMany,
+  PrimaryGeneratedColumn,
+} from 'typeorm';
 @Entity()
 export class Seguro {
-    @PrimaryGeneratedColumn('uuid')
-    id: string;
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
 
-    @Column('text')
-    tipo: string;
+  @Column('text')
+  nombre: string;
 
-    @Column('text')
-    nombre: string;
-    
-    @Column('text')
-    tipoPago: string;
+  @Column('text')
+  tipoPago: string;
 
-    @Column('text')
-    cobertura: string;
+  @Column('float')
+  valoraPagar: number;
 
-    @Column('text')
-    beneficios: string
+  @ManyToOne(() => TipoSeguro, (tipoSeguro) => tipoSeguro.seguros)
+  tipoSeguro: TipoSeguro;
 
-    @Column('float')
-    valoraPagar: number;
-    
-    // Relaciones con otras tablas
-    @OneToMany(() => ClienteSeguro, clienteSeguro => clienteSeguro.seguro)
-    clientesSeguro: ClienteSeguro[];
+  @ManyToMany(() => Cobertura, (cobertura) => cobertura.seguros)
+  @JoinTable()
+  coberturas: Cobertura[];
+
+  @ManyToMany(() => Beneficio, (beneficio) => beneficio.seguros)
+  @JoinTable()
+  beneficios: Beneficio[];
+
+  // Relaciones con otras tablas
+  @OneToMany(() => ClienteSeguro, (clienteSeguro) => clienteSeguro.seguro)
+  clientesSeguro: ClienteSeguro[];
 }

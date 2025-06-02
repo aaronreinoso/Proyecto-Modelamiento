@@ -1,21 +1,31 @@
-import {IsNumber, IsString } from "class-validator";
+import {
+  ArrayNotEmpty,
+  IsArray,
+  IsNumber,
+  IsString,
+  IsUUID,
+} from 'class-validator';
 
 export class CreateSeguroDto {
-    @IsString()
-    tipo: string;
-   
-    @IsString()
-    nombre: string;
-       
-    @IsString()
-    tipoPago: string;
-   
-    @IsString()
-    cobertura: string;
-   
-    @IsString()
-    beneficios: string
-   
-    @IsNumber()
-    valoraPagar: number;
+  @IsString()
+  nombre: string;
+
+  @IsString()
+  tipoPago: string;
+
+  @IsNumber()
+  valoraPagar: number;
+
+  @IsUUID()
+  tipoSeguro: string;
+
+  @IsArray()
+  @ArrayNotEmpty()
+  @IsUUID('all', { each: true })
+  coberturas: string[];
+
+  @IsArray()
+  @ArrayNotEmpty()
+  @IsUUID('all', { each: true })
+  beneficios: string[];
 }

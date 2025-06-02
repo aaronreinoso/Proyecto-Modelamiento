@@ -1,9 +1,23 @@
-import { Column, Entity, PrimaryGeneratedColumn } from "typeorm";
+import { Seguro } from 'src/seguro/entities/seguro.entity';
+import { TipoSeguro } from 'src/tipo-seguro/entities/tipo-seguro.entity';
+import {
+  Column,
+  Entity,
+  ManyToMany,
+  ManyToOne,
+  PrimaryGeneratedColumn,
+} from 'typeorm';
 @Entity()
 export class Cobertura {
-    @PrimaryGeneratedColumn('uuid')
-    id: string;
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
 
-    @Column('text')
-    nombreCobertura: string;
+  @Column('text')
+  nombreCobertura: string;
+
+  @ManyToOne(() => TipoSeguro, (tipoSeguro) => tipoSeguro.coberturas)
+  tipoSeguro: TipoSeguro;
+
+  @ManyToMany(() => Seguro, (seguro) => seguro.coberturas)
+  seguros: Seguro[];
 }
