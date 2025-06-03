@@ -3,7 +3,7 @@ import { SeguroService } from './seguro.service';
 import { CreateSeguroDto } from './dto/create-seguro.dto';
 import { UpdateSeguroDto } from './dto/update-seguro.dto';
 
-@Controller('seguro')
+@Controller('seguros')
 export class SeguroController {
   constructor(private readonly seguroService: SeguroService) {}
 
