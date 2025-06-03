@@ -8,17 +8,19 @@ import { handleError } from 'src/utils/handleError';
 
 @Injectable()
 export class ClientesService {
-
   private readonly logger = new Logger(ClientesService.name);
 
   constructor(
     @InjectRepository(Cliente)
     private readonly clienteRepository: Repository<Cliente>,
-  ) { }
+  ) {}
 
   async crearCliente(createClienteDto: CreateClienteDto) {
     try {
       const cliente = this.clienteRepository.create(createClienteDto);
+
+      // Obtener id del cliente creado y crear usuario asociando el id del cliente
+
       return await this.clienteRepository.save(cliente);
     } catch (error) {
       handleError(error, this.logger);
@@ -38,7 +40,9 @@ export class ClientesService {
       if ('cedula' in updateClienteDto) {
         throw new Error('No se puede actualizar cédula o fecha de nacimiento');
       }
-      const cliente = await this.clienteRepository.findOne({ where: { id: id } });
+      const cliente = await this.clienteRepository.findOne({
+        where: { id: id },
+      });
       if (!cliente) {
         throw new Error('Cliente no encontrado');
       }
@@ -47,11 +51,26 @@ export class ClientesService {
 
       // Retornar el cliente actualizado
       return this.clienteRepository.findOne({ where: { id: id } });
-    } catch (error) { handleError(error, this.logger); }
+    } catch (error) {
+      handleError(error, this.logger);
+    }
   }
 
-
-  remove(id: number) {
-    return `This action removes a #${id} cliente`;
+  async remove(id: string) {
+    try{
+      const result = await this.clienteRepository.findOne({
+        where: {id}
+      });
+    
+    if (!result) {
+      throw new Error(`Cliente con ID ${id} no encontrado`);
+    }
+    await this.clienteRepository.remove(result);
+    return {
+      message: `Cliente con ID ${id} eliminado exitosamente`
+    };
+    }catch(error){
+      handleError(error, this.logger);
+    }
   }
 }

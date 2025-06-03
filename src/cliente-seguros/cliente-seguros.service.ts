@@ -72,7 +72,21 @@ export class ClienteSegurosService {
     return `This action updates a #${id} clienteSeguro`;
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} clienteSeguro`;
+async remove(id: string) {
+    try{
+      const clienteSeguro = await this.clienteSeguroRepository.findOne({
+        where: {id}
+      });
+    
+    if (!clienteSeguro) {
+      throw new Error(`ClienteSeguro con ID ${id} no encontrado`);
+    }
+    await this.clienteSeguroRepository.remove(clienteSeguro);
+    return {
+      message: `Cliente con ID ${id} eliminado exitosamente`
+    };
+    }catch(error){
+      handleError(error, this.logger);
+    }
   }
 }

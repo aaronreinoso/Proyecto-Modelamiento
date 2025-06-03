@@ -37,6 +37,6 @@ export class ClienteSegurosController {
 
   @Delete(':id')
   remove(@Param('id') id: string) {
-    return this.clienteSegurosService.remove(+id);
+    return this.clienteSegurosService.remove(id);
   }
 }

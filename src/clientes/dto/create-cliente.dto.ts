@@ -1,4 +1,4 @@
-import { IsDateString, IsIn, IsNotEmpty, IsString, Length, Max, Min } from 'class-validator';
+import { IsDateString, IsEmail, IsIn, IsNotEmpty, IsOptional, IsString, Length, Max, Min } from 'class-validator';
 
 export class CreateClienteDto {
     @IsString()
@@ -29,4 +29,14 @@ export class CreateClienteDto {
     @IsString()
     @IsIn(['Soltero', 'Casado', 'Divorciado', 'Viudo'])
     estadoCivil: string;
+
+    @IsEmail()
+    @IsOptional()
+    correo?: string;
+
+    @IsString()
+    @IsNotEmpty()
+    @IsOptional()
+    contrasenia: string;
+    
 }
