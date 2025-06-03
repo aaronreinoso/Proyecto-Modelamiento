@@ -3,7 +3,10 @@ import { CreateUsuarioDto } from './create-usuario.dto';
 import { IsEmail, IsOptional, IsString, IsUUID } from 'class-validator';
 
 export class UpdateUsuarioDto extends PartialType(CreateUsuarioDto) {
-  @IsEmail()
+  @IsEmail(
+        {}, 
+    { message: 'El correo proporcionado no es válido. Por favor ingresa un correo electrónico correcto.' }
+  )
   correo: string;
 
   @IsString()
