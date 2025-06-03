@@ -104,7 +104,7 @@ export class UsuariosService {
       // 4. Si viene de cliente, asignar también rol 'cliente'
       if (cliente) {
         const rolCliente = await this.roleRepository.findOne({
-          where: { nombreRol: 'cliente' },
+          where: { nombreRol: 'Cliente' },
         });
 
         if (rolCliente) {
