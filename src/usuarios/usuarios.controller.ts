@@ -51,8 +51,8 @@ export class UsuariosController {
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.usuariosService.remove(id);
+  eliminarUsuario(@Param('id') id: string) {
+    return this.usuariosService.eliminarUsuario(id);
   }
 
 }

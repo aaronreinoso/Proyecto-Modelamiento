@@ -13,8 +13,8 @@ export class TipoSeguroController {
   }
 
   @Get()
-  findAll() {
-    return this.tipoSeguroService.findAll();
+  obtenerTiposSeguro() {
+    return this.tipoSeguroService.obtenerTiposSeguro();
   }
 
   @Get(':id')

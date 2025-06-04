@@ -3,7 +3,6 @@ import { ConfigModule } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { UsuariosModule } from './usuarios/usuarios.module';
 import { RolesModule } from './roles/roles.module';
-import { RolUsuariosModule } from './rol-usuarios/rol-usuarios.module';
 import { BeneficiosModule } from './beneficios/beneficios.module';
 import { CoberturaModule } from './cobertura/cobertura.module';
 import { ClientesModule } from './clientes/clientes.module';
@@ -25,13 +24,11 @@ import { TipoSeguroModule } from './tipo-seguro/tipo-seguro.module';
       password: process.env.DB_PASSWORD,
       autoLoadEntities: true,
       synchronize: true,
-  }),
+    }),
 
     UsuariosModule,
 
     RolesModule,
-
-    RolUsuariosModule,
 
     BeneficiosModule,
 

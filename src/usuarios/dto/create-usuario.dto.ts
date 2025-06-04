@@ -1,4 +1,6 @@
 import {
+  ArrayNotEmpty,
+  IsArray,
   IsBoolean,
   IsEmail,
   IsOptional,
@@ -21,7 +23,6 @@ export class CreateUsuarioDto {
   @IsOptional()
   isActive: boolean;
 
-  //este campo es para asignar el rol al usuario
   @IsUUID()
   idRol: string;
 }

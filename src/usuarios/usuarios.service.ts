@@ -8,13 +8,11 @@ import { CreateUsuarioDto } from './dto/create-usuario.dto';
 import { UpdateUsuarioDto } from './dto/update-usuario.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Usuario } from './entities/usuario.entity';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { handleError } from 'src/utils/handleError';
-import { RolUsuariosService } from 'src/rol-usuarios/rol-usuarios.service';
 import { LoginUsuarioDto } from './dto/login-usuario.dto';
 import { Cliente } from 'src/clientes/entities/cliente.entity';
 import { Role } from 'src/roles/entities/role.entity';
-import { RolUsuario } from 'src/rol-usuarios/entities/rol-usuario.entity';
 
 @Injectable()
 export class UsuariosService {
@@ -23,48 +21,31 @@ export class UsuariosService {
   constructor(
     @InjectRepository(Usuario)
     private readonly usuarioRepository: Repository<Usuario>,
-    private readonly rolUsuarioService: RolUsuariosService,
 
     @InjectRepository(Cliente)
     private readonly clienteRepository: Repository<Cliente>,
 
     @InjectRepository(Role)
     private readonly roleRepository: Repository<Role>,
-
-    @InjectRepository(RolUsuario)
-    private readonly rolUsuarioRepository: Repository<RolUsuario>,
   ) {}
 
   async login(loginDto: LoginUsuarioDto): Promise<{
     id: string;
-    roles: { id: string; nombreRol: string }[];
     isActive: boolean;
   }> {
     const { correo, contrasenia } = loginDto;
 
     try {
-      // Cargamos rolesUsuario junto con la entidad Role
       const user = await this.usuarioRepository.findOne({
         where: { correo },
-        relations: ['rolesUsuario', 'rolesUsuario.role'],
+        relations: ['roles'],
       });
 
       if (!user || user.contrasenia !== contrasenia) {
         throw new UnauthorizedException('Correo o contraseña inválidos');
       }
 
-      // Mapeamos sólo id y nombreRol de cada role
-      const roles = user.rolesUsuario.map((ru) => ({
-        id: ru.role.id,
-        nombreRol: ru.role.nombreRol,
-      }));
-
-      // Devolvemos únicamente id de usuario y el arreglo roles
-      return {
-        id: user.id,
-        roles,
-        isActive: user.isActive,
-      };
+      return user;
     } catch (error) {
       if (error instanceof UnauthorizedException) {
         throw error;
@@ -78,56 +59,51 @@ export class UsuariosService {
 
   async crearUsuario(createUsuarioDto: CreateUsuarioDto) {
     try {
-      // 1. Buscar cliente existente por correo
-      const cliente = await this.clienteRepository.findOne({
-        where: { correo: createUsuarioDto.correo },
+      const { correo, contrasenia, idRol } = createUsuarioDto;
+
+      const rolesEntity = await this.roleRepository.findOne({
+        where: { id: In([idRol]) },
       });
 
-      // 2. Crear usuario
-      const usuario = this.usuarioRepository.create({
-        //esto es un if corto y mas entendible
-        correo: cliente ? cliente.correo : createUsuarioDto.correo,
-        contrasenia: cliente
-          ? cliente.contrasenia
-          : createUsuarioDto.contrasenia,
-        idCliente: cliente?.id,
-      });
-
-      const usuarioGuardado = await this.usuarioRepository.save(usuario);
-
-      // 3. Asignar rol principal (del DTO)
-      await this.rolUsuarioService.asignarRolAUsuario({
-        idUsuario: usuarioGuardado.id,
-        idRol: createUsuarioDto.idRol,
-      });
-
-      // 4. Si viene de cliente, asignar también rol 'cliente'
-      if (cliente) {
-        const rolCliente = await this.roleRepository.findOne({
-          where: { nombreRol: 'Cliente' },
-        });
-
-        if (rolCliente) {
-          await this.rolUsuarioService.asignarRolAUsuario({
-            idUsuario: usuarioGuardado.id,
-            idRol: rolCliente.id,
-          });
-        }
+      if (!rolesEntity) {
+        throw new Error('Rol no encontrado');
       }
 
-      const rolesUsuario = await this.rolUsuarioRepository.find({
-        where: { usuario: { id: usuarioGuardado.id } },
-        relations: ['role'],
+      const usuarioExistente = await this.usuarioRepository.findOne({
+        where: { correo },
+      });
+      if (usuarioExistente) {
+        throw new Error(
+          'El correo electrónico ya está en uso por otro usuario',
+        );
+      }
+
+      const nuevoUsuario = this.usuarioRepository.create({
+        correo,
+        contrasenia,
+        roles: [rolesEntity],
       });
 
-      // 5. Retornar respuesta sin contraseña
-      const { contrasenia, ...result } = usuarioGuardado;
+      if (createUsuarioDto.idCliente) {
+        const cliente = await this.clienteRepository.findOne({
+          where: { id: createUsuarioDto.idCliente },
+        });
+        if (!cliente) {
+          throw new Error('Cliente no encontrado');
+        }
+        nuevoUsuario.idCliente = cliente.id;
+      }
+      const usuarioGuardado = await this.usuarioRepository.save(nuevoUsuario);
+
       return {
-        id: result.id,
-        correo: result.correo,
-        rol: rolesUsuario.length > 0 ? rolesUsuario[0].role : null,
-        idCliente: result.idCliente,
-        isActive: result.isActive,
+        id: usuarioGuardado.id,
+        correo: usuarioGuardado.correo,
+        isActive: usuarioGuardado.isActive,
+        roles: usuarioGuardado.roles.map((rol) => ({
+          id: rol.id,
+          nombreRol: rol.nombreRol,
+        })),
+        idCliente: usuarioGuardado.idCliente,
       };
     } catch (error) {
       handleError(error, this.logger);
@@ -138,14 +114,17 @@ export class UsuariosService {
   async obtenerUsuarios() {
     try {
       const usuarios = await this.usuarioRepository.find({
-        relations: ['rolesUsuario', 'rolesUsuario.role'],
+        relations: ['roles'],
       });
-
-      return usuarios.map((usuario) => ({
+      return [...usuarios].map((usuario) => ({
         id: usuario.id,
         correo: usuario.correo,
-        rol: usuario.rolesUsuario[0].role,
         isActive: usuario.isActive,
+        roles: usuario.roles.map((rol) => ({
+          id: rol.id,
+          nombreRol: rol.nombreRol,
+        })),
+        idCliente: usuario.idCliente,
       }));
     } catch (error) {
       handleError(error, this.logger);
@@ -158,19 +137,22 @@ export class UsuariosService {
 
   async actualizarUsuario(id: string, updateUsuarioDto: UpdateUsuarioDto) {
     try {
+      // Buscar el usuario con sus relaciones de roles
       const usuario = await this.usuarioRepository.findOne({
         where: { id },
-        relations: ['rolesUsuario', 'rolesUsuario.role'],
+        relations: ['roles'], // Cambiado de 'rolesUsuario' a 'roles'
       });
 
       if (!usuario) {
         throw new Error('Usuario no encontrado');
       }
 
+      // Actualizar contraseña si se proporciona
       if (updateUsuarioDto.contrasenia) {
         usuario.contrasenia = updateUsuarioDto.contrasenia;
       }
 
+      // Actualizar correo si se proporciona y es diferente
       if (
         updateUsuarioDto.correo &&
         updateUsuarioDto.correo !== usuario.correo
@@ -178,40 +160,46 @@ export class UsuariosService {
         const usuarioConMismoCorreo = await this.usuarioRepository.findOne({
           where: { correo: updateUsuarioDto.correo },
         });
-
         if (usuarioConMismoCorreo && usuarioConMismoCorreo.id !== id) {
           throw new Error(
             'El correo electrónico ya está en uso por otro usuario',
           );
         }
-
         usuario.correo = updateUsuarioDto.correo;
       }
 
+      // Actualizar roles si se proporciona idRol
       if (updateUsuarioDto.idRol) {
-        if (usuario.rolesUsuario && usuario.rolesUsuario.length > 0) {
-          await this.rolUsuarioService.actualizarRolUsuario(usuario.id, {
-            idRol: updateUsuarioDto.idRol,
-          });
+        // Buscar el nuevo rol
+        const nuevoRol = await this.roleRepository.findOne({
+          where: { id: updateUsuarioDto.idRol },
+        });
+
+        if (!nuevoRol) {
+          throw new Error('Rol no encontrado');
         }
+
+        // Reemplazar todos los roles existentes por el nuevo rol
+        usuario.roles = [nuevoRol];
       }
 
+      // Guardar los cambios
       await this.usuarioRepository.save(usuario);
 
-      // Vuelve a cargar el usuario con las relaciones actualizadas para obtener el nuevo rol
+      // Vuelve a cargar el usuario con las relaciones actualizadas
       const usuarioActualizado = await this.usuarioRepository.findOne({
         where: { id },
-        relations: ['rolesUsuario', 'rolesUsuario.role'],
+        relations: ['roles'],
       });
 
       return usuarioActualizado
         ? {
             id: usuarioActualizado.id,
             correo: usuarioActualizado.correo,
-            rol:
-              usuarioActualizado.rolesUsuario.length > 0
-                ? usuarioActualizado.rolesUsuario[0].role
-                : null,
+            roles: usuarioActualizado.roles.map((rol) => ({
+              id: rol.id,
+              nombreRol: rol.nombreRol,
+            })),
             idCliente: usuarioActualizado.idCliente,
             isActive: usuarioActualizado.isActive,
           }
@@ -220,6 +208,7 @@ export class UsuariosService {
       handleError(error, this.logger);
     }
   }
+
   async cambiarEstado(id: string) {
     try {
       const usuario = await this.usuarioRepository.findOne({
@@ -236,29 +225,18 @@ export class UsuariosService {
     }
   }
 
-  async remove(id: string) {
+  async eliminarUsuario(id: string) {
     try {
       const usuario = await this.usuarioRepository.findOne({
-        where: { id },
+        where: { id: id },
       });
-
       if (!usuario) {
-        throw new Error(`usuario no encontrado`);
+        throw new Error('Usuario no encontrado');
       }
 
-      const rolUsuario = await this.rolUsuarioRepository.findOne({
-        where: { usuario: { id } },
-      });
-
-      if (rolUsuario) {
-        await this.rolUsuarioRepository.remove(rolUsuario);
-      }
-
+      // Eliminar el usuario
       await this.usuarioRepository.remove(usuario);
-
-      return {
-        message: `cliente con ID ${id} eliminado exitosamente`,
-      };
+      return { message: 'Usuario eliminado correctamente' };
     } catch (error) {
       handleError(error, this.logger);
     }
