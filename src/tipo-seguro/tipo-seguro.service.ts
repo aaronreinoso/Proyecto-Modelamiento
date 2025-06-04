@@ -22,6 +22,12 @@ export class TipoSeguroService {
     return tiposSeguro;
   }
 
+  async obtenerTodosConRelaciones() {
+  return this.tipoSeguroRepository.find({
+    relations: ['coberturas', 'beneficios'],
+  });
+}
+
   findOne(id: number) {
     return `This action returns a #${id} tipoSeguro`;
   }

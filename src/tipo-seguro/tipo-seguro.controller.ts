@@ -1,4 +1,12 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+} from '@nestjs/common';
 import { TipoSeguroService } from './tipo-seguro.service';
 import { CreateTipoSeguroDto } from './dto/create-tipo-seguro.dto';
 import { UpdateTipoSeguroDto } from './dto/update-tipo-seguro.dto';
@@ -17,13 +25,21 @@ export class TipoSeguroController {
     return this.tipoSeguroService.obtenerTiposSeguro();
   }
 
+  @Get('obtener-todos')
+  async obtenerTodos() {
+    return this.tipoSeguroService.obtenerTodosConRelaciones();
+  }
+
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.tipoSeguroService.findOne(+id);
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateTipoSeguroDto: UpdateTipoSeguroDto) {
+  update(
+    @Param('id') id: string,
+    @Body() updateTipoSeguroDto: UpdateTipoSeguroDto,
+  ) {
     return this.tipoSeguroService.update(+id, updateTipoSeguroDto);
   }
 
