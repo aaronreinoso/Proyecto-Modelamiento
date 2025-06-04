@@ -1,4 +1,12 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+} from '@nestjs/common';
 import { ClientesService } from './clientes.service';
 import { CreateClienteDto } from './dto/create-cliente.dto';
 import { UpdateClienteDto } from './dto/update-cliente.dto';
@@ -14,7 +22,7 @@ export class ClientesController {
 
   @Get()
   obtenerUsuarios() {
-    return this.clientesService.obtenerUsuarios();
+    return this.clientesService.obtenerClientes();
   }
 
   @Get(':id')
@@ -23,7 +31,10 @@ export class ClientesController {
   }
 
   @Patch(':id')
-  actualizarCliente(@Param('id') id: string, @Body() updateClienteDto: UpdateClienteDto) {
+  actualizarCliente(
+    @Param('id') id: string,
+    @Body() updateClienteDto: UpdateClienteDto,
+  ) {
     return this.clientesService.actualizarCliente(id, updateClienteDto);
   }
 

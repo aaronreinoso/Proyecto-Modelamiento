@@ -21,7 +21,7 @@ export class ClientesService {
 
     @InjectRepository(Role)
     private readonly roleRepository: Repository<Role>,
-  ) { }
+  ) {}
 
   async crearCliente(createClienteDto: CreateClienteDto) {
     try {
@@ -37,97 +37,102 @@ export class ClientesService {
       // Verificar si el correo ya está registrado
       const clienteExiste = await this.clienteRepository.findOne({
         where: { correo },
-      })
+      });
 
-      if(clienteExiste){
+      if (clienteExiste) {
         throw new Error('el correo ya esta en uso por otro cliente');
       }
 
       const nuevocliente = this.clienteRepository.create({
-        correo, contrasenia, ...clienteData,
+        correo,
+        contrasenia,
+        ...clienteData,
       });
 
       // Guardar el cliente
       const clienteGuardado = await this.clienteRepository.save(nuevocliente);
 
       //buscar como usuario
-    let usuario = await this.usuarioRepository.findOne({
-      where: {correo: nuevocliente.correo }
-    });
+      let usuario = await this.usuarioRepository.findOne({
+        where: { correo: nuevocliente.correo },
+      });
 
-    let usarioNuevo;
-    if(usuario){
-      const roles = [...usuario.roles, rolCliente]
-      usuario.idCliente = clienteGuardado.id
+      let usarioNuevo;
+      if (usuario) {
+        const roles = [...usuario.roles, rolCliente];
+        usuario.idCliente = clienteGuardado.id;
 
-      usuario.roles= roles;
+        usuario.roles = roles;
 
-      usarioNuevo = await this.usuarioRepository.save(usuario);
-    }else{
-      //crear nuevo
-      const usuarioNuevo = this.usuarioRepository.create({
-        correo: clienteGuardado.correo,
-        contrasenia: clienteGuardado.contrasenia,
-        idCliente: clienteGuardado.id,
-        roles: [rolCliente]
-      })
-      usarioNuevo = await this.usuarioRepository.save(usuarioNuevo);
+        usarioNuevo = await this.usuarioRepository.save(usuario);
+      } else {
+        //crear nuevo
+        const usuarioNuevo = this.usuarioRepository.create({
+          correo: clienteGuardado.correo,
+          contrasenia: clienteGuardado.contrasenia,
+          idCliente: clienteGuardado.id,
+          roles: [rolCliente],
+        });
+        usarioNuevo = await this.usuarioRepository.save(usuarioNuevo);
+      }
+
+      return usarioNuevo;
+    } catch (error) {
+      handleError(error, this.logger);
     }
-
-return{
-  
-}
-  
-
-    } catch(error) {
-    handleError(error, this.logger);
   }
-}
 
-obtenerUsuarios() {
-  return `This action returns all clientes`;
-}
+  async obtenerClientes() {
+    try {
+      const clientes = await this.clienteRepository.find({
+        relations: ['segurosCliente'],
+      });
+      return clientes;
+    } catch (error) {
+      handleError(error, this.logger);
+    }
+  }
 
-findOne(id: number) {
-  return `This action returns a #${id} cliente`;
-}
+  findOne(id: number) {
+    return `This action returns a #${id} cliente`;
+  }
 
   async actualizarCliente(id: string, updateClienteDto: UpdateClienteDto) {
-  try {
-    if ('cedula' in updateClienteDto) {
-      throw new Error('No se puede actualizar cédula o fecha de nacimiento');
-    }
-    const cliente = await this.clienteRepository.findOne({
-      where: { id: id },
-    });
-    if (!cliente) {
-      throw new Error('Cliente no encontrado');
-    }
+    try {
+      if ('cedula' in updateClienteDto) {
+        throw new Error('No se puede actualizar cédula o fecha de nacimiento');
+      }
+      const cliente = await this.clienteRepository.findOne({
+        where: { id: id },
+      });
+      if (!cliente) {
+        throw new Error('Cliente no encontrado');
+      }
 
-    await this.clienteRepository.update(id, updateClienteDto);
+      await this.clienteRepository.update(id, updateClienteDto);
 
-    // Retornar el cliente actualizado
-    return this.clienteRepository.findOne({ where: { id: id } });
-  } catch (error) {
-    handleError(error, this.logger);
+      // Retornar el cliente actualizado
+      return this.clienteRepository.findOne({ where: { id: id } });
+    } catch (error) {
+      handleError(error, this.logger);
+    }
   }
-}
 
   async remove(id: string) {
-  try {
-    const result = await this.clienteRepository.findOne({
-      where: { id }
-    });
+    try {
+      const result = await this.clienteRepository.findOne({
+        where: { id },
+      });
 
-    if (!result) {
-      throw new Error(`Cliente con ID ${id} no encontrado`);
+      if (!result) {
+        throw new Error(`Cliente con ID ${id} no encontrado`);
+      }
+      await this.clienteRepository.remove(result);
+      return {
+        message: `Cliente con ID ${id} eliminado exitosamente`,
+      };
+    } catch (error) {
+      handleError(error, this.logger);
     }
-    await this.clienteRepository.remove(result);
-    return {
-      message: `Cliente con ID ${id} eliminado exitosamente`
-    };
-  } catch (error) {
-    handleError(error, this.logger);
   }
-}
 }
