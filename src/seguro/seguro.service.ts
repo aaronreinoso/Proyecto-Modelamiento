@@ -64,9 +64,15 @@ export class SeguroService {
 
   async obtenerSeguro() {
     try {
-      return await this.SeguroServiceRepository.find({
+      const seguros = await this.SeguroServiceRepository.find({
         relations: ['tipoSeguro', 'coberturas', 'beneficios'],
       });
+
+      if (!seguros) {
+        throw new Error('No se encontraron seguros');
+      }
+
+      return seguros;
     } catch (error) {
       handleError(error, this.logger);
     }
@@ -76,11 +82,74 @@ export class SeguroService {
     return `This action returns a #${id} seguro`;
   }
 
-  update(id: number, updateSeguroDto: UpdateSeguroDto) {
-    return `This action updates a #${id} seguro`;
+  async actualizarSeguro(id: string, updateSeguroDto: UpdateSeguroDto) {
+    try{
+      const seguro = await this.SeguroServiceRepository.findOne({
+        where: {id},
+        relations: ['tipoSeguro','coberturas', 'beneficios', 'clientesSeguro']
+      })
+
+      if(!seguro) {throw Error('seguro no encontrado')}
+
+      //actualizar TODOS los datos basicos
+      const {coberturas, beneficios, ...rest}= updateSeguroDto;
+      Object.assign(seguro,rest)
+
+      //actualizar coberturas
+      if(coberturas){
+        const coberturasAc = await this.CoberturaRepository.find({
+          where: { id: In(coberturas) }
+        });
+
+        seguro.coberturas = coberturasAc;
+      }
+
+      //actualizar beneficios
+      if(beneficios){
+        const beneficiosAc = await this.BeneficioRepository.find({
+          where :{id: In(beneficios)}
+        });
+        seguro.beneficios=beneficiosAc;
+      }
+
+      return await this.SeguroServiceRepository.save(seguro);
+
+    }catch (error){
+      handleError(error, this.logger);
+    }
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} seguro`;
+  async eliminarSeguro(id: string) {
+    try{
+      const seguro = await this.SeguroServiceRepository.findOne({
+        where: {id},
+        relations: ['tipoSeguro','coberturas', 'beneficios', 'clientesSeguro']
+      })
+
+      if(!seguro){
+        throw Error('seguro no encontrado')
+      }
+
+      //verificar que no haya contratos con este seguro
+      if(seguro.clientesSeguro.length > 0){
+        throw Error('no se puede eliminar un seguro con contratos asociados')
+      }
+
+      //limpiar las relaciones
+      seguro.clientesSeguro = []
+      seguro.coberturas = [];
+      seguro.beneficios = [];
+
+      await this.SeguroServiceRepository.save(seguro);
+      await this.SeguroServiceRepository.remove(seguro);
+
+      return {
+        message: 'seguro eliminado correctamente',
+        id: id
+      }
+
+    }catch (error) {
+      handleError(error, this.logger);
+    }
   }
 }

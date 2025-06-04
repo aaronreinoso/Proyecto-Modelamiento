@@ -14,7 +14,7 @@ export class BeneficiosService {
 ) {}
   async crearBeneficio(createBeneficioDto: CreateBeneficioDto) {
     const beneficio = this.beneficioRepository.create(createBeneficioDto);
-    return await this.beneficioRepository.save(createBeneficioDto);
+    return await this.beneficioRepository.save(beneficio);
   }
 
   async obtenerBeneficio(): Promise<Beneficio[]> {

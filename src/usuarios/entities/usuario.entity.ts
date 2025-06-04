@@ -1,9 +1,10 @@
-import { RolUsuario } from 'src/rol-usuarios/entities/rol-usuario.entity';
+import { Role } from 'src/roles/entities/role.entity';
 import {
   Column,
   Entity,
   JoinColumn,
-  OneToMany,
+  JoinTable,
+  ManyToMany,
   PrimaryGeneratedColumn,
 } from 'typeorm';
 
@@ -30,7 +31,7 @@ export class Usuario {
   })
   isActive: boolean;
 
-  @OneToMany(() => RolUsuario, (rolUsuario) => rolUsuario.usuario)
-  @JoinColumn({ name: 'idRolUsuario' })
-  rolesUsuario: RolUsuario[];
+  @ManyToMany(() => Role, (rol) => rol.usuarios)
+  @JoinTable()
+  roles: Role[];
 }

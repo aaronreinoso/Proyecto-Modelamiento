@@ -1,17 +1,21 @@
-import { RolUsuario } from "src/rol-usuarios/entities/rol-usuario.entity";
-import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from "typeorm";
+import { Usuario } from 'src/usuarios/entities/usuario.entity';
+import {
+    Column,
+    Entity,
+    ManyToMany,
+    PrimaryGeneratedColumn
+} from 'typeorm';
 
 @Entity()
 export class Role {
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
 
-    @PrimaryGeneratedColumn('uuid')
-    id: string;
+  @Column('text', {
+    unique: true,
+  })
+  nombreRol: string;
 
-    @Column('text', {
-        unique: true,
-    })
-    nombreRol: string;
-
-    @OneToMany(() => RolUsuario, rolUsuario => rolUsuario.role)
-    usuariosRole: RolUsuario[];
+  @ManyToMany(() => Usuario, (usuario) => usuario.roles)
+  usuarios: Usuario[];
 }

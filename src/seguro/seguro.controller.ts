@@ -23,12 +23,12 @@ export class SeguroController {
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateSeguroDto: UpdateSeguroDto) {
-    return this.seguroService.update(+id, updateSeguroDto);
+  actualizarSeguro(@Param('id') id: string, @Body() updateSeguroDto: UpdateSeguroDto) {
+    return this.seguroService.actualizarSeguro(id, updateSeguroDto);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.seguroService.remove(+id);
+  eliminarSeguro(@Param('id') id: string) {
+    return this.seguroService.eliminarSeguro(id);
   }
 }

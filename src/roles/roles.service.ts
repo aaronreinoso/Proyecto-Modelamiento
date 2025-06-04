@@ -37,7 +37,6 @@ export class RolesService {
     try {
       // Import Not from typeorm at the top: import { Not } from 'typeorm';
       return await this.roleRepository.find({
-        relations: ['usuariosRole'],
         where: { nombreRol: Not('Cliente') },
       });
     } catch (error) {
