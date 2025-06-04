@@ -107,7 +107,6 @@ export class UsuariosService {
       };
     } catch (error) {
       handleError(error, this.logger);
-      throw new Error('Error al crear usuario: ' + error.message);
     }
   }
 
