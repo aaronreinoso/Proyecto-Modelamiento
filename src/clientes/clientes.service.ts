@@ -23,60 +23,81 @@ export class ClientesService {
     private readonly roleRepository: Repository<Role>,
   ) {}
 
+  /**
+   * Crea un nuevo cliente y lo asocia a un usuario.
+   * @param createClienteDto - Datos del cliente a crear.
+   * @returns El usuario creado o actualizado.
+   */
+
+  /**
+   * Pasos para la creación del cliente:
+   * 1. Validar por cédula si el cliente ya existe.
+   * 2. Validar si el correo existe en la entidad usuarios.
+   * 3. Si existe el correo en la entidad usuarios, se verifica si el usuario tiene un idCliente.
+   * 4. Si el usuario tiene un idCliente, se dispara un error indicando que el correo ya está en uso por otro cliente.
+   * 5. Si el usuario no tiene un idCliente, se crea un nuevo cliente y se asocia al usuario.
+   * 6. Si el correo no existe en la entidad usuarios, se crea un nuevo usuario con el rol de cliente.
+   * 7. Se guarda el cliente y el usuario en la base de datos.
+   * 8. Retorna el usuario creado o actualizado.
+   */
   async crearCliente(createClienteDto: CreateClienteDto) {
     try {
-      const { correo, contrasenia, ...clienteData } = createClienteDto;
+      const { cedula, correo, contrasenia } = createClienteDto;
 
-      const rolCliente = await this.roleRepository.findOne({
+      // 1. Verificar si el cliente ya existe por cédula
+      const clienteExistente = await this.clienteRepository.findOne({
+        where: { cedula },
+      });
+      if (clienteExistente) {
+        throw new Error('Ya existe un cliente con esta cédula');
+      }
+
+      // 2. Verificar si el usuario ya existe por correo
+      const usuarioExistente = await this.usuarioRepository.findOne({
+        where: { correo },
+        relations: ['roles', 'cliente'],
+      });
+
+      // 3. Obtener el rol "Cliente"
+      const clienteRole = await this.roleRepository.findOne({
         where: { nombreRol: 'Cliente' },
       });
-      if (!rolCliente) {
-        throw new Error('No se encontró el rol "Cliente"');
+      if (!clienteRole) {
+        throw new Error('No se encontró el rol de cliente');
       }
 
-      // Verificar si el correo ya está registrado
-      const clienteExiste = await this.clienteRepository.findOne({
-        where: { correo },
-      });
+      if (usuarioExistente) {
+        // 4. Si ya está asociado a un cliente, lanzar error
+        if (usuarioExistente.cliente) {
+          throw new Error('El correo ya está en uso por otro cliente.');
+        }
 
-      if (clienteExiste) {
-        throw new Error('el correo ya esta en uso por otro cliente');
-      }
+        // 5. Crear cliente y asociar al usuario existente
+        const nuevoCliente = this.clienteRepository.create(createClienteDto);
+        await this.clienteRepository.save(nuevoCliente);
 
-      const nuevocliente = this.clienteRepository.create({
-        correo,
-        contrasenia,
-        ...clienteData,
-      });
+        usuarioExistente.cliente = nuevoCliente;
+        usuarioExistente.roles = [...usuarioExistente.roles, clienteRole];
+        await this.usuarioRepository.save(usuarioExistente);
 
-      // Guardar el cliente
-      const clienteGuardado = await this.clienteRepository.save(nuevocliente);
-
-      //buscar como usuario
-      let usuario = await this.usuarioRepository.findOne({
-        where: { correo: nuevocliente.correo },
-      });
-
-      let usarioNuevo;
-      if (usuario) {
-        const roles = [...usuario.roles, rolCliente];
-        usuario.idCliente = clienteGuardado.id;
-
-        usuario.roles = roles;
-
-        usarioNuevo = await this.usuarioRepository.save(usuario);
+        return { cliente: nuevoCliente, usuario: usuarioExistente };
       } else {
-        //crear nuevo
-        const usuarioNuevo = this.usuarioRepository.create({
-          correo: clienteGuardado.correo,
-          contrasenia: clienteGuardado.contrasenia,
-          idCliente: clienteGuardado.id,
-          roles: [rolCliente],
+        // 6. Crear nuevo usuario y cliente
+        const nuevoCliente = this.clienteRepository.create(createClienteDto);
+        const nuevoUsuario = this.usuarioRepository.create({
+          correo,
+          contrasenia,
+          roles: [clienteRole],
         });
-        usarioNuevo = await this.usuarioRepository.save(usuarioNuevo);
-      }
 
-      return usarioNuevo;
+        // Asignar las relaciones
+        nuevoCliente.usuario = nuevoUsuario;
+
+        // Gracias a `cascade: true` en Cliente.usuario, se guarda todo con un solo save
+        await this.clienteRepository.save(nuevoCliente);
+
+        return { cliente: nuevoCliente, usuario: nuevoUsuario };
+      }
     } catch (error) {
       handleError(error, this.logger);
     }
@@ -85,9 +106,29 @@ export class ClientesService {
   async obtenerClientes() {
     try {
       const clientes = await this.clienteRepository.find({
-        relations: ['segurosCliente'],
+        relations: ['usuario', 'segurosCliente'],
       });
-      return clientes;
+
+      // Puedes mapear o retornar directamente, pero aquí te dejo un ejemplo de mapeo
+      return clientes.map((cliente) => ({
+        id: cliente.id,
+        cedula: cliente.cedula,
+        nombreCompleto: cliente.nombreCompleto,
+        celular: cliente.celular,
+        fechaNacimiento: cliente.fechaNacimiento,
+        direccion: cliente.direccion,
+        genero: cliente.genero,
+        estadoCivil: cliente.estadoCivil,
+        usuario: cliente.usuario
+          ? {
+              id: cliente.usuario.id,
+              correo: cliente.usuario.correo,
+              isActive: cliente.usuario.isActive,
+              roles: cliente.usuario.roles?.map((role) => role.nombreRol),
+            }
+          : null,
+        segurosCliente: cliente.segurosCliente, // puedes incluir más detalles si quieres
+      }));
     } catch (error) {
       handleError(error, this.logger);
     }

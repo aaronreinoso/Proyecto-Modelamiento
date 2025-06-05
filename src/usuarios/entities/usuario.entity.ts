@@ -1,3 +1,4 @@
+import { Cliente } from 'src/clientes/entities/cliente.entity';
 import { Role } from 'src/roles/entities/role.entity';
 import {
   Column,
@@ -5,6 +6,7 @@ import {
   JoinColumn,
   JoinTable,
   ManyToMany,
+  OneToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
 
@@ -21,15 +23,14 @@ export class Usuario {
   @Column('text')
   contrasenia: string;
 
-  @Column('uuid', {
-    nullable: true,
-  })
-  idCliente: string;
-
   @Column('boolean', {
     default: true,
   })
   isActive: boolean;
+
+  @OneToOne(() => Cliente, (cliente) => cliente.usuario, { nullable: true })
+  @JoinColumn()
+  cliente: Cliente | null;
 
   @ManyToMany(() => Role, (rol) => rol.usuarios)
   @JoinTable()
