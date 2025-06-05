@@ -21,7 +21,7 @@ export class ClientesService {
 
     @InjectRepository(Role)
     private readonly roleRepository: Repository<Role>,
-  ) {}
+  ) { }
 
   /**
    * Crea un nuevo cliente y lo asocia a un usuario.
@@ -121,11 +121,11 @@ export class ClientesService {
         estadoCivil: cliente.estadoCivil,
         usuario: cliente.usuario
           ? {
-              id: cliente.usuario.id,
-              correo: cliente.usuario.correo,
-              isActive: cliente.usuario.isActive,
-              roles: cliente.usuario.roles?.map((role) => role.nombreRol),
-            }
+            id: cliente.usuario.id,
+            correo: cliente.usuario.correo,
+            isActive: cliente.usuario.isActive,
+            roles: cliente.usuario.roles?.map((role) => role.nombreRol),
+          }
           : null,
         segurosCliente: cliente.segurosCliente, // puedes incluir más detalles si quieres
       }));
@@ -140,35 +140,90 @@ export class ClientesService {
 
   async actualizarCliente(id: string, updateClienteDto: UpdateClienteDto) {
     try {
-      if ('cedula' in updateClienteDto) {
+
+      if ('cedula' in updateClienteDto || 'fechaNacimiento' in updateClienteDto) {
         throw new Error('No se puede actualizar cédula o fecha de nacimiento');
       }
       const cliente = await this.clienteRepository.findOne({
-        where: { id: id },
+        where: { id: id }, relations: ['usuario'],
       });
       if (!cliente) {
         throw new Error('Cliente no encontrado');
       }
 
-      await this.clienteRepository.update(id, updateClienteDto);
+      //buscar su usuario
+      const usuario = await this.usuarioRepository.findOne({
+        where: { id: cliente.usuario.id },
+      });
 
-      // Retornar el cliente actualizado
-      return this.clienteRepository.findOne({ where: { id: id } });
+      if (!usuario) {
+        throw new Error('Usuario no encontrado');
+      }
+
+      
+      const { correo, contrasenia, ...rest } = updateClienteDto
+
+          // Verificar si el correo ya está en uso ANTES de actualizar
+    if (correo && correo !== usuario.correo) {
+      const usuarioExistente = await this.usuarioRepository.findOne({
+        where: { correo: correo },
+        relations: ['cliente'],
+      });
+      
+      if (usuarioExistente && usuarioExistente.cliente && usuarioExistente.cliente.id !== cliente.id) {
+        throw new Error('El correo ya está en uso por otro cliente');
+      }
+    }
+
+    // Actualizar datos del cliente (si existen)
+    if (Object.keys(rest).length > 0) {
+      await this.clienteRepository.update(id, rest);
+    }
+
+    // Actualizar datos del usuario (si existen)
+    let usuarioActualizado = false;
+    
+    if (correo && correo !== usuario.correo) {
+      usuario.correo = correo;
+      usuarioActualizado = true;
+    }
+
+    if (contrasenia) {
+      usuario.contrasenia = contrasenia;
+      usuarioActualizado = true;
+    }
+
+    // Guardar usuario solo si hubo cambios
+    if (usuarioActualizado) {
+      await this.usuarioRepository.save(usuario);
+    }
+
+    // Retornar el cliente actualizado
+    return this.clienteRepository.findOne({ 
+      where: { id: id },
+      relations: ['usuario'] 
+    });
     } catch (error) {
       handleError(error, this.logger);
     }
   }
 
-  async remove(id: string) {
+  async eliminarCliente(id: string) {
     try {
       const result = await this.clienteRepository.findOne({
-        where: { id },
+        where: { id: id },
       });
 
       if (!result) {
-        throw new Error(`Cliente con ID ${id} no encontrado`);
+        throw new Error(`Cliente no encontrado`);
       }
+
+      //eliminar el usuario asociado al cliente
+      await this.usuarioRepository.remove(result.usuario);
+
+      //eliminar de  cliente
       await this.clienteRepository.remove(result);
+
       return {
         message: `Cliente con ID ${id} eliminado exitosamente`,
       };

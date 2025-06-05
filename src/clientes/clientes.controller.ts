@@ -39,7 +39,7 @@ export class ClientesController {
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.clientesService.remove(id);
+  eliminarCliente(@Param('id') id: string) {
+    return this.clientesService.eliminarCliente(id);
   }
 }
