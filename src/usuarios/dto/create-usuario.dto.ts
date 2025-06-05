@@ -15,14 +15,14 @@ export class CreateUsuarioDto {
   @IsString()
   contrasenia: string;
 
-  @IsUUID()
-  @IsOptional()
-  idCliente?: string;
-
   @IsBoolean()
   @IsOptional()
   isActive: boolean;
 
   @IsUUID()
   idRol: string;
+
+  @IsUUID()
+  @IsOptional()
+  idCliente?: string | null;
 }

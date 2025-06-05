@@ -4,8 +4,11 @@ import { IsEmail, IsOptional, IsString, IsUUID } from 'class-validator';
 
 export class UpdateUsuarioDto extends PartialType(CreateUsuarioDto) {
   @IsEmail(
-        {}, 
-    { message: 'El correo proporcionado no es válido. Por favor ingresa un correo electrónico correcto.' }
+    {},
+    {
+      message:
+        'El correo proporcionado no es válido. Por favor ingresa un correo electrónico correcto.',
+    },
   )
   correo: string;
 
@@ -17,4 +20,8 @@ export class UpdateUsuarioDto extends PartialType(CreateUsuarioDto) {
   @IsUUID()
   @IsOptional()
   idRol: string;
+
+  @IsString()
+  @IsOptional()
+  idCliente?: string | null;
 }
