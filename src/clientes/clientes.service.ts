@@ -134,8 +134,19 @@ export class ClientesService {
     }
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} cliente`;
+  async findOne(id: string) {
+    try {
+      const cliente = await this.clienteRepository.findOne({
+        where: { id: id },
+        relations: ['usuario', 'segurosCliente'],
+      });
+      if (!cliente) {
+        throw new Error(`Cliente con ID ${id} no encontrado`);
+      }
+      return cliente;
+    } catch (error) {
+      handleError(error, this.logger);
+    }
   }
 
   async actualizarCliente(id: string, updateClienteDto: UpdateClienteDto) {
