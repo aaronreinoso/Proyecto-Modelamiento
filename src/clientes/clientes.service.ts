@@ -96,7 +96,7 @@ export class ClientesService {
         // Gracias a `cascade: true` en Cliente.usuario, se guarda todo con un solo save
         await this.clienteRepository.save(nuevoCliente);
 
-        return { cliente: nuevoCliente, usuario: nuevoUsuario };
+        return { cliente: nuevoCliente };
       }
     } catch (error) {
       handleError(error, this.logger);
