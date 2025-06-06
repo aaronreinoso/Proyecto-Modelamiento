@@ -115,7 +115,7 @@ export class ClientesService {
   async obtenerClientes() {
     try {
       const clientes = await this.clienteRepository.find({
-        relations: ['usuario', 'segurosCliente'],
+        relations: ['usuario', 'segurosCliente', 'segurosCliente.seguro'],
       });
 
       // Puedes mapear o retornar directamente, pero aquí te dejo un ejemplo de mapeo
@@ -136,7 +136,14 @@ export class ClientesService {
             roles: cliente.usuario.roles?.map((role) => role.nombreRol),
           }
           : null,
-        segurosCliente: cliente.segurosCliente, // puedes incluir más detalles si quieres
+        segurosCliente: cliente.segurosCliente.map((sc) => ({
+          id: sc.id,
+          seguro: sc.seguro ? {
+            id: sc.seguro.id,
+            nombre: sc.seguro.nombre,
+            // otros campos que quieras mostrar
+          } : null
+        })) // puedes incluir más detalles si quieres
       }));
     } catch (error) {
       handleError(error, this.logger);
@@ -279,17 +286,19 @@ export class ClientesService {
       //fechas
       const fechaInicioContrato = new Date();
       let fechaFinContrato;
-      if(seguro.tipoSeguro.nombreTipoSeguro === 'Vida' ){
+      if (seguro.tipoSeguro.nombreTipoSeguro === 'Vida') {
         //3años por defecto
         fechaFinContrato = new Date(Date.now() + 3 * 365 * 24 * 60 * 60 * 1000); // 3 años por defecto
       }
-      if(seguro.tipoSeguro.nombreTipoSeguro === 'Salud' ){
+      if (seguro.tipoSeguro.nombreTipoSeguro === 'Salud') {
         fechaFinContrato = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000); // 1 año por defecto
       }
 
       // Verificar si el seguro ya está contratado por el cliente
       const segurosCliente = cliente.segurosCliente || [];
-      const seguroExistente = segurosCliente.find(seg => seg.id === seguro.id);
+      const seguroExistente = segurosCliente.find(
+        seg => seg.seguro && seg.seguro.id === seguro.id
+      );
       if (seguroExistente) {
         throw new Error(`El cliente ya tiene contratado este seguro`);
       }
@@ -297,17 +306,17 @@ export class ClientesService {
       //agregar el seguro al cliente
       // creo la DTO y llamo a asignarSeguro (crea un ClienteSeguro)
       // Crear el DTO para asignar el seguro al cliente
- const createClienteSeguroDto: CreateClienteSeguroDto = {
-      idCliente,
-      idSeguro,
-      beneficiarios: datosContrato?.beneficiarios || [], // Array vacío por defecto
-      preexistenciaMedica: datosContrato?.preexistenciaMedica || [], // Objeto vacío por defecto
-      pago: false, // false por defecto
-      fechaFinContrato: fechaFinContrato,
-      fechaInicioContrato: fechaInicioContrato,
-      //3dias por defecto
-      fechaProximoPago: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
-    };
+      const createClienteSeguroDto: CreateClienteSeguroDto = {
+        idCliente,
+        idSeguro,
+        beneficiarios: datosContrato?.beneficiarios || [], // Array vacío por defecto
+        preexistenciaMedica: datosContrato?.preexistenciaMedica || [], // Objeto vacío por defecto
+        pago: false, // false por defecto
+        fechaFinContrato: fechaFinContrato,
+        fechaInicioContrato: fechaInicioContrato,
+        //3dias por defecto
+        fechaProximoPago: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
+      };
 
       // Llamar al servicio de asignación de seguro
       return await this.clienteSegurosService.asignarSeguroACliente(createClienteSeguroDto);
