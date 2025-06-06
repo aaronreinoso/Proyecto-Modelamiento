@@ -7,6 +7,9 @@ import { Repository } from 'typeorm';
 import { handleError } from 'src/utils/handleError';
 import { Usuario } from 'src/usuarios/entities/usuario.entity';
 import { Role } from 'src/roles/entities/role.entity';
+import { Seguro } from 'src/seguro/entities/seguro.entity';
+import { ClienteSegurosService } from 'src/cliente-seguros/cliente-seguros.service';
+import { CreateClienteSeguroDto } from 'src/cliente-seguros/dto/create-cliente-seguro.dto';
 
 @Injectable()
 export class ClientesService {
@@ -21,6 +24,12 @@ export class ClientesService {
 
     @InjectRepository(Role)
     private readonly roleRepository: Repository<Role>,
+
+    @InjectRepository(Seguro)
+    private readonly seguroRepository: Repository<Seguro>,
+
+    //importar servicio de cliente-seguro
+    private readonly clienteSegurosService: ClienteSegurosService,
   ) { }
 
   /**
@@ -171,49 +180,49 @@ export class ClientesService {
         throw new Error('Usuario no encontrado');
       }
 
-      
+
       const { correo, contrasenia, ...rest } = updateClienteDto
 
-          // Verificar si el correo ya está en uso ANTES de actualizar
-    if (correo && correo !== usuario.correo) {
-      const usuarioExistente = await this.usuarioRepository.findOne({
-        where: { correo: correo },
-        relations: ['cliente'],
-      });
-      
-      if (usuarioExistente && usuarioExistente.cliente && usuarioExistente.cliente.id !== cliente.id) {
-        throw new Error('El correo ya está en uso por otro cliente');
+      // Verificar si el correo ya está en uso ANTES de actualizar
+      if (correo && correo !== usuario.correo) {
+        const usuarioExistente = await this.usuarioRepository.findOne({
+          where: { correo: correo },
+          relations: ['cliente'],
+        });
+
+        if (usuarioExistente && usuarioExistente.cliente && usuarioExistente.cliente.id !== cliente.id) {
+          throw new Error('El correo ya está en uso por otro cliente');
+        }
       }
-    }
 
-    // Actualizar datos del cliente (si existen)
-    if (Object.keys(rest).length > 0) {
-      await this.clienteRepository.update(id, rest);
-    }
+      // Actualizar datos del cliente (si existen)
+      if (Object.keys(rest).length > 0) {
+        await this.clienteRepository.update(id, rest);
+      }
 
-    // Actualizar datos del usuario (si existen)
-    let usuarioActualizado = false;
-    
-    if (correo && correo !== usuario.correo) {
-      usuario.correo = correo;
-      usuarioActualizado = true;
-    }
+      // Actualizar datos del usuario (si existen)
+      let usuarioActualizado = false;
 
-    if (contrasenia) {
-      usuario.contrasenia = contrasenia;
-      usuarioActualizado = true;
-    }
+      if (correo && correo !== usuario.correo) {
+        usuario.correo = correo;
+        usuarioActualizado = true;
+      }
 
-    // Guardar usuario solo si hubo cambios
-    if (usuarioActualizado) {
-      await this.usuarioRepository.save(usuario);
-    }
+      if (contrasenia) {
+        usuario.contrasenia = contrasenia;
+        usuarioActualizado = true;
+      }
 
-    // Retornar el cliente actualizado
-    return this.clienteRepository.findOne({ 
-      where: { id: id },
-      relations: ['usuario'] 
-    });
+      // Guardar usuario solo si hubo cambios
+      if (usuarioActualizado) {
+        await this.usuarioRepository.save(usuario);
+      }
+
+      // Retornar el cliente actualizado
+      return this.clienteRepository.findOne({
+        where: { id: id },
+        relations: ['usuario']
+      });
     } catch (error) {
       handleError(error, this.logger);
     }
@@ -238,6 +247,72 @@ export class ClientesService {
       return {
         message: `Cliente con ID ${id} eliminado exitosamente`,
       };
+    } catch (error) {
+      handleError(error, this.logger);
+    }
+  }
+
+  async contratarSeguro(idCliente: string, idSeguro: string,
+    datosContrato: {
+      beneficiarios?: string[],
+      preexistenciaMedica?: Record<string, boolean>,
+    }) {
+
+    try {
+      const cliente = await this.clienteRepository.findOne({
+        where: { id: idCliente },
+        relations: ['segurosCliente', 'segurosCliente.seguro'],
+      });
+
+      if (!cliente) {
+        throw new Error(`Cliente no encontrado`);
+      }
+
+      const seguro = await this.seguroRepository.findOne({
+        where: { id: idSeguro },
+        relations: ['tipoSeguro']
+      });
+      if (!seguro) {
+        throw new Error(`Seguro no encontrado`);
+      }
+
+      //fechas
+      const fechaInicioContrato = new Date();
+      let fechaFinContrato;
+      if(seguro.tipoSeguro.nombreTipoSeguro === 'Vida' ){
+        //3años por defecto
+        fechaFinContrato = new Date(Date.now() + 3 * 365 * 24 * 60 * 60 * 1000); // 3 años por defecto
+      }
+      if(seguro.tipoSeguro.nombreTipoSeguro === 'Salud' ){
+        fechaFinContrato = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000); // 1 año por defecto
+      }
+
+      // Verificar si el seguro ya está contratado por el cliente
+      const segurosCliente = cliente.segurosCliente || [];
+      const seguroExistente = segurosCliente.find(seg => seg.id === seguro.id);
+      if (seguroExistente) {
+        throw new Error(`El cliente ya tiene contratado este seguro`);
+      }
+
+      //agregar el seguro al cliente
+      // creo la DTO y llamo a asignarSeguro (crea un ClienteSeguro)
+      // Crear el DTO para asignar el seguro al cliente
+ const createClienteSeguroDto: CreateClienteSeguroDto = {
+      idCliente,
+      idSeguro,
+      beneficiarios: datosContrato?.beneficiarios || [], // Array vacío por defecto
+      preexistenciaMedica: datosContrato?.preexistenciaMedica || {}, // Objeto vacío por defecto
+      pago: false, // false por defecto
+      fechaFinContrato: fechaFinContrato,
+      fechaInicioContrato: fechaInicioContrato,
+      //3dias por defecto
+      fechaProximoPago: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
+    };
+
+      // Llamar al servicio de asignación de seguro
+      return await this.clienteSegurosService.asignarSeguroACliente(createClienteSeguroDto);
+
+
     } catch (error) {
       handleError(error, this.logger);
     }

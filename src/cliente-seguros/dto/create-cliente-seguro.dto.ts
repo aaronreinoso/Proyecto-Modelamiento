@@ -25,6 +25,7 @@ export class CreateClienteSeguroDto {
   preexistenciaMedica: Record<string, boolean>; // Objeto con preexistencias médicas
 
   @IsBoolean()
+  @IsOptional()
   pago: boolean;
 
   @IsDate()

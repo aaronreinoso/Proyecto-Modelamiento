@@ -10,6 +10,7 @@ import {
 import { ClientesService } from './clientes.service';
 import { CreateClienteDto } from './dto/create-cliente.dto';
 import { UpdateClienteDto } from './dto/update-cliente.dto';
+import { CreateClienteSeguroDto } from 'src/cliente-seguros/dto/create-cliente-seguro.dto';
 
 @Controller('clientes')
 export class ClientesController {
@@ -19,6 +20,13 @@ export class ClientesController {
   crearCliente(@Body() createClienteDto: CreateClienteDto) {
     return this.clientesService.crearCliente(createClienteDto);
   }
+
+@Post('contratarSeguro')
+contratarSeguro(@Body() createClienteSeguroDto: CreateClienteSeguroDto) {
+  const { idCliente, idSeguro, ...datosContrato } = createClienteSeguroDto;
+  
+  return this.clientesService.contratarSeguro(idCliente, idSeguro, datosContrato);
+}
 
   @Get()
   obtenerUsuarios() {
