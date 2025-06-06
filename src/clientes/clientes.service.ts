@@ -255,7 +255,7 @@ export class ClientesService {
   async contratarSeguro(idCliente: string, idSeguro: string,
     datosContrato: {
       beneficiarios?: string[],
-      preexistenciaMedica?: Record<string, boolean>,
+      preexistenciaMedica?: string[],
     }) {
 
     try {
@@ -301,7 +301,7 @@ export class ClientesService {
       idCliente,
       idSeguro,
       beneficiarios: datosContrato?.beneficiarios || [], // Array vacío por defecto
-      preexistenciaMedica: datosContrato?.preexistenciaMedica || {}, // Objeto vacío por defecto
+      preexistenciaMedica: datosContrato?.preexistenciaMedica || [], // Objeto vacío por defecto
       pago: false, // false por defecto
       fechaFinContrato: fechaFinContrato,
       fechaInicioContrato: fechaInicioContrato,
