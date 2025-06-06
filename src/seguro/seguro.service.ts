@@ -78,65 +78,77 @@ export class SeguroService {
     }
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} seguro`;
+  async encontrarSeguroPorId(id: string) {
+    try {
+      const seguro = await this.SeguroServiceRepository.findOne({
+        where: { id },
+        relations: ['tipoSeguro', 'coberturas', 'beneficios', 'clientesSeguro'],
+      });
+      if (!seguro) {
+        throw new Error(`Seguro con ID ${id} no encontrado`);
+      }
+      return seguro;
+    } catch (error) {
+      handleError(error, this.logger);
+    }
   }
 
   async actualizarSeguro(id: string, updateSeguroDto: UpdateSeguroDto) {
-    try{
+    try {
       const seguro = await this.SeguroServiceRepository.findOne({
-        where: {id},
-        relations: ['tipoSeguro','coberturas', 'beneficios', 'clientesSeguro']
-      })
+        where: { id },
+        relations: ['tipoSeguro', 'coberturas', 'beneficios', 'clientesSeguro'],
+      });
 
-      if(!seguro) {throw Error('seguro no encontrado')}
+      if (!seguro) {
+        throw Error('seguro no encontrado');
+      }
 
       //actualizar TODOS los datos basicos
-      const {coberturas, beneficios, ...rest}= updateSeguroDto;
-      Object.assign(seguro,rest)
+      const { coberturas, beneficios, ...rest } = updateSeguroDto;
+      Object.assign(seguro, rest);
 
       //actualizar coberturas
-      if(coberturas){
+      if (coberturas) {
         const coberturasAc = await this.CoberturaRepository.find({
-          where: { id: In(coberturas) }
+          where: { id: In(coberturas) },
         });
 
         seguro.coberturas = coberturasAc;
       }
 
       //actualizar beneficios
-      if(beneficios){
+      if (beneficios) {
         const beneficiosAc = await this.BeneficioRepository.find({
-          where :{id: In(beneficios)}
+          where: { id: In(beneficios) },
         });
-        seguro.beneficios=beneficiosAc;
+        seguro.beneficios = beneficiosAc;
       }
 
       return await this.SeguroServiceRepository.save(seguro);
-
-    }catch (error){
+    } catch (error) {
       handleError(error, this.logger);
     }
   }
 
   async eliminarSeguro(id: string) {
-    try{
+    try {
       const seguro = await this.SeguroServiceRepository.findOne({
-        where: {id},
-        relations: ['tipoSeguro','coberturas', 'beneficios', 'clientesSeguro']
-      })
+        where: { id },
+        relations: ['tipoSeguro', 'coberturas', 'beneficios', 'clientesSeguro'],
+      });
 
-      if(!seguro){
-        throw Error('seguro no encontrado')
+      if (!seguro) {
+        throw Error('seguro no encontrado');
       }
 
       //verificar que no haya contratos con este seguro
-      if(seguro.clientesSeguro.length > 0){
-        throw Error('no se puede eliminar un seguro con contratos asociados')
+      if (seguro.clientesSeguro.length > 0) {
+        throw Error('no se puede eliminar un seguro con contratos asociados');
       }
 
       //limpiar las relaciones
-      seguro.clientesSeguro = []
+      seguro.clientesSeguro = [];
       seguro.coberturas = [];
       seguro.beneficios = [];
 
@@ -145,10 +157,9 @@ export class SeguroService {
 
       return {
         message: 'seguro eliminado correctamente',
-        id: id
-      }
-
-    }catch (error) {
+        id: id,
+      };
+    } catch (error) {
       handleError(error, this.logger);
     }
   }

@@ -22,7 +22,7 @@ export class ClienteSegurosService {
     private readonly seguroRepository: Repository<Seguro>,
 ){}
   
-  async asignalSeguroACliente(createClienteSeguroDto: CreateClienteSeguroDto) {
+  async asignarSeguroACliente(createClienteSeguroDto: CreateClienteSeguroDto) {
     try{
       // busqueda de cliente y seguro 
       const {idCliente, idSeguro} = createClienteSeguroDto;
@@ -37,7 +37,7 @@ export class ClienteSegurosService {
         where: { id: idSeguro },
       })
       if(!seguro){
-        throw new Error('Rol no Encontrado')
+        throw new Error('seguro no Encontrado')
       }
 
       // crear clienteSeguro

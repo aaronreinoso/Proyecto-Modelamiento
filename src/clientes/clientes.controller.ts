@@ -10,6 +10,7 @@ import {
 import { ClientesService } from './clientes.service';
 import { CreateClienteDto } from './dto/create-cliente.dto';
 import { UpdateClienteDto } from './dto/update-cliente.dto';
+import { CreateClienteSeguroDto } from 'src/cliente-seguros/dto/create-cliente-seguro.dto';
 
 @Controller('clientes')
 export class ClientesController {
@@ -20,6 +21,13 @@ export class ClientesController {
     return this.clientesService.crearCliente(createClienteDto);
   }
 
+@Post('contratarSeguro')
+contratarSeguro(@Body() createClienteSeguroDto: CreateClienteSeguroDto) {
+  const { idCliente, idSeguro, ...datosContrato } = createClienteSeguroDto;
+  
+  return this.clientesService.contratarSeguro(idCliente, idSeguro, datosContrato);
+}
+
   @Get()
   obtenerUsuarios() {
     return this.clientesService.obtenerClientes();
@@ -27,7 +35,7 @@ export class ClientesController {
 
   @Get(':id')
   findOne(@Param('id') id: string) {
-    return this.clientesService.findOne(+id);
+    return this.clientesService.encontrarClientePorId(id);
   }
 
   @Patch(':id')
@@ -39,7 +47,7 @@ export class ClientesController {
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.clientesService.remove(id);
+  eliminarCliente(@Param('id') id: string) {
+    return this.clientesService.eliminarCliente(id);
   }
 }

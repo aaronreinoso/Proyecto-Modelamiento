@@ -20,11 +20,13 @@ export class CreateClienteSeguroDto {
   @IsString({ each: true })
   beneficiarios: string[]; // Array de nombres de beneficiarios
 
-  @IsObject()
+  @IsArray()
+  @IsString({ each: true })
   @IsOptional()
-  preexistenciaMedica: Record<string, boolean>; // Objeto con preexistencias médicas
+  preexistenciaMedica: string[]; // Array con preexistencias médicas
 
   @IsBoolean()
+  @IsOptional()
   pago: boolean;
 
   @IsDate()

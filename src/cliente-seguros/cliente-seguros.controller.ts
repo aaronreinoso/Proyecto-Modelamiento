@@ -12,7 +12,7 @@ export class ClienteSegurosController {
   async asignalSeguroACliente(
     @Body() createClienteSeguroDto: CreateClienteSeguroDto,): Promise<ClienteSeguro> {
       const clienteSeguro =
-        await this.clienteSegurosService.asignalSeguroACliente(createClienteSeguroDto);
+        await this.clienteSegurosService.asignarSeguroACliente(createClienteSeguroDto);
       if (!clienteSeguro) {
         throw new Error('Failed to assign seguro to cliente');
       }
