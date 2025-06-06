@@ -134,7 +134,7 @@ export class ClientesService {
     }
   }
 
-  async findOne(id: string) {
+  async encontrarClientePorId(id: string) {
     try {
       const cliente = await this.clienteRepository.findOne({
         where: { id: id },

@@ -18,8 +18,8 @@ export class SeguroController {
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.seguroService.findOne(+id);
+  encontrarSeguroPorId(@Param('id') id: string) {
+    return this.seguroService.encontrarSeguroPorId(id);
   }
 
   @Patch(':id')
