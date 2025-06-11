@@ -93,43 +93,49 @@ export class SeguroService {
     }
   }
 
-  async actualizarSeguro(id: string, updateSeguroDto: UpdateSeguroDto) {
-    try {
-      const seguro = await this.SeguroServiceRepository.findOne({
-        where: { id },
-        relations: ['tipoSeguro', 'coberturas', 'beneficios', 'clientesSeguro'],
-      });
+async actualizarSeguro(id: string, updateSeguroDto: UpdateSeguroDto) {
+  try {
+    // Buscar el seguro con sus relaciones, incluyendo clientes
+    const seguro = await this.SeguroServiceRepository.findOne({
+      where: { id },
+      relations: ['tipoSeguro', 'coberturas', 'beneficios', 'clientesSeguro', 'clientesSeguro.cliente'],
+    });
 
-      if (!seguro) {
-        throw Error('seguro no encontrado');
-      }
-
-      //actualizar TODOS los datos basicos
-      const { coberturas, beneficios, ...rest } = updateSeguroDto;
-      Object.assign(seguro, rest);
-
-      //actualizar coberturas
-      if (coberturas) {
-        const coberturasAc = await this.CoberturaRepository.find({
-          where: { id: In(coberturas) },
-        });
-
-        seguro.coberturas = coberturasAc;
-      }
-
-      //actualizar beneficios
-      if (beneficios) {
-        const beneficiosAc = await this.BeneficioRepository.find({
-          where: { id: In(beneficios) },
-        });
-        seguro.beneficios = beneficiosAc;
-      }
-
-      return await this.SeguroServiceRepository.save(seguro);
-    } catch (error) {
-      handleError(error, this.logger);
+    if (!seguro) {
+      throw new Error('Seguro no encontrado');
     }
+
+    // Verificar si hay clientes asociados a este seguro
+    if (seguro.clientesSeguro && seguro.clientesSeguro.length > 0) {
+      throw new Error('No se puede actualizar el seguro porque tiene clientes asociados');
+    }
+
+    // Actualizar datos básicos
+    const { coberturas, beneficios, ...rest } = updateSeguroDto;
+    Object.assign(seguro, rest);
+
+    // Actualizar coberturas si se proporcionan
+    if (coberturas) {
+      const coberturasAc = await this.CoberturaRepository.find({
+        where: { id: In(coberturas) },
+      });
+      seguro.coberturas = coberturasAc;
+    }
+
+    // Actualizar beneficios si se proporcionan
+    if (beneficios) {
+      const beneficiosAc = await this.BeneficioRepository.find({
+        where: { id: In(beneficios) },
+      });
+      seguro.beneficios = beneficiosAc;
+    }
+
+    return await this.SeguroServiceRepository.save(seguro);
+  } catch (error) {
+    handleError(error, this.logger);
+    throw error; // Re-lanzar el error para que el controlador lo maneje
   }
+}
 
   async eliminarSeguro(id: string) {
     try {
