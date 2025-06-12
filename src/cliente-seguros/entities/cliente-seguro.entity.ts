@@ -45,7 +45,9 @@ export class ClienteSeguro {
   @JoinColumn({ name: 'idSeguro' })
   seguro: Seguro;
 
-  @OneToMany(() => ArchivosSeguro, archivosSeguro => archivosSeguro.clienteSeguro)
+  @OneToMany(
+    () => ArchivosSeguro,
+    (archivosSeguro) => archivosSeguro.clienteSeguro,
+  )
   archivosSeguros: ArchivosSeguro[];
-
 }
