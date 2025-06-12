@@ -11,13 +11,18 @@ export class ClienteSegurosController {
   @Post('asignar')
   async asignalSeguroACliente(
     @Body() createClienteSeguroDto: CreateClienteSeguroDto,): Promise<ClienteSeguro> {
-      const clienteSeguro =
-        await this.clienteSegurosService.asignarSeguroACliente(createClienteSeguroDto);
-      if (!clienteSeguro) {
-        throw new Error('Failed to assign seguro to cliente');
-      }
-    
-      return clienteSeguro;
+    const clienteSeguro =
+      await this.clienteSegurosService.asignarSeguroACliente(createClienteSeguroDto);
+    if (!clienteSeguro) {
+      throw new Error('Failed to assign seguro to cliente');
+    }
+
+    return clienteSeguro;
+  }
+
+  @Get('obtenerArchivos/:idClienteSeguro')
+  obtenerArchivos(@Param('idClienteSeguro') idClienteSeguro: string) {
+    return this.clienteSegurosService.obtenerArchivos(idClienteSeguro)
   }
 
   @Get()
@@ -27,7 +32,15 @@ export class ClienteSegurosController {
 
   @Get(':id')
   findOne(@Param('id') id: string) {
-    return this.clienteSegurosService.findOne(+id);
+    return this.clienteSegurosService.obtenerClienteSeguro(id);
+  }
+
+  @Patch('firmar/:idClienteSeguro')
+  firmar(
+    @Param('idClienteSeguro') idClienteSeguro: string,
+    @Body('imagenFirma') imagenFirma: string,
+  ) {
+    return this.clienteSegurosService.firmar(idClienteSeguro, imagenFirma);
   }
 
   @Patch(':id')

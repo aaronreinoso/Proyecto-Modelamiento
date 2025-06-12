@@ -1,3 +1,4 @@
+import { ArchivosSeguro } from 'src/archivos-seguro/entities/archivos-seguro.entity';
 import { Cliente } from 'src/clientes/entities/cliente.entity';
 import { Seguro } from 'src/seguro/entities/seguro.entity';
 import {
@@ -5,6 +6,7 @@ import {
   Entity,
   JoinColumn,
   ManyToOne,
+  OneToMany,
   PrimaryGeneratedColumn,
 } from 'typeorm';
 
@@ -31,6 +33,9 @@ export class ClienteSeguro {
   @Column('date', { nullable: true })
   fechaProximoPago: Date;
 
+  @Column('text', { nullable: true, default: 'null' })
+  firma: string;
+
   //conexiones entre tablas
   @ManyToOne(() => Cliente, (cliente) => cliente.segurosCliente)
   @JoinColumn({ name: 'idCliente' })
@@ -39,4 +44,8 @@ export class ClienteSeguro {
   @ManyToOne(() => Seguro, (seguro) => seguro.clientesSeguro)
   @JoinColumn({ name: 'idSeguro' })
   seguro: Seguro;
+
+  @OneToMany(() => ArchivosSeguro, archivosSeguro => archivosSeguro.clienteSeguro)
+  archivosSeguros: ArchivosSeguro[];
+
 }
