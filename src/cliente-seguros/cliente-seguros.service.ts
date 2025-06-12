@@ -10,7 +10,6 @@ import { handleError } from 'src/utils/handleError';
 
 @Injectable()
 export class ClienteSegurosService {
-  
   private readonly logger = new Logger(ClienteSegurosService.name);
 
   constructor(
@@ -20,28 +19,28 @@ export class ClienteSegurosService {
     private readonly clienteRepository: Repository<Cliente>,
     @InjectRepository(Seguro)
     private readonly seguroRepository: Repository<Seguro>,
-){}
-  
+  ) {}
+
   async asignarSeguroACliente(createClienteSeguroDto: CreateClienteSeguroDto) {
-    try{
-      // busqueda de cliente y seguro 
-      const {idCliente, idSeguro} = createClienteSeguroDto;
+    try {
+      // busqueda de cliente y seguro
+      const { idCliente, idSeguro } = createClienteSeguroDto;
       const cliente = await this.clienteRepository.findOne({
         where: { id: idCliente },
-      })
+      });
       if (!cliente) {
         throw new Error('Cliente no encontrado');
       }
 
       const seguro = await this.seguroRepository.findOne({
         where: { id: idSeguro },
-      })
-      if(!seguro){
-        throw new Error('seguro no Encontrado')
+      });
+      if (!seguro) {
+        throw new Error('seguro no Encontrado');
       }
 
       // crear clienteSeguro
-      const clienteSeguro =this.clienteSeguroRepository.create({
+      const clienteSeguro = this.clienteSeguroRepository.create({
         cliente,
         seguro,
         beneficiarios: createClienteSeguroDto.beneficiarios,
@@ -53,8 +52,7 @@ export class ClienteSegurosService {
       });
 
       // guardar clienteSeguro
-      
-    return this.clienteSeguroRepository.save(clienteSeguro);
+      return this.clienteSeguroRepository.save(clienteSeguro);
     } catch (error) {
       handleError(error, this.logger);
     }
@@ -72,20 +70,102 @@ export class ClienteSegurosService {
     return `This action updates a #${id} clienteSeguro`;
   }
 
-async remove(id: string) {
-    try{
+  async remove(id: string) {
+    try {
       const clienteSeguro = await this.clienteSeguroRepository.findOne({
-        where: {id}
+        where: { id },
       });
-    
-    if (!clienteSeguro) {
-      throw new Error(`ClienteSeguro con ID ${id} no encontrado`);
+
+      if (!clienteSeguro) {
+        throw new Error(`ClienteSeguro con ID ${id} no encontrado`);
+      }
+      await this.clienteSeguroRepository.remove(clienteSeguro);
+      return {
+        message: `Cliente con ID ${id} eliminado exitosamente`,
+      };
+    } catch (error) {
+      handleError(error, this.logger);
     }
-    await this.clienteSeguroRepository.remove(clienteSeguro);
-    return {
-      message: `Cliente con ID ${id} eliminado exitosamente`
-    };
-    }catch(error){
+  }
+
+  //obtener clienteSeguro por cliente
+  async obtenerClienteSeguro(idCliente: string) {
+    try {
+      const clienteSeguros = await this.clienteSeguroRepository.find({
+        where: { cliente: { id: idCliente } },
+        relations: ['cliente', 'seguro', 'archivosSeguros'],
+      });
+      if (!clienteSeguros || clienteSeguros.length === 0) {
+        throw new Error(
+          `No se encontraron seguros para el cliente con ID ${idCliente}`,
+        );
+      }
+
+      return clienteSeguros;
+    } catch (error) {
+      handleError(error, this.logger);
+    }
+  }
+
+  //firmar o guardar firma (imagen base64) del cliente
+  async firmar(idClienteSeguro: string, imagenBase64: string) {
+    try {
+      const clienteSeguro = await this.clienteSeguroRepository.findOne({
+        where: { id: idClienteSeguro },
+      });
+      if (!clienteSeguro) {
+        throw new Error(
+          `ClienteSeguro con ID ${idClienteSeguro} no encontrado`,
+        );
+      }
+
+      // Guardar la imagen base64 en el campo de firma
+      clienteSeguro.firma = imagenBase64;
+      await this.clienteSeguroRepository.save(clienteSeguro);
+      return {
+        message: `Firma guardada exitosamente para el cliente con ID ${idClienteSeguro}`,
+      };
+    } catch (error) {
+      handleError(error, this.logger);
+    }
+  }
+
+  //subir Archivos
+  async subirArchivo(idClienteSeguro: string, archivos: string[]) {
+    try {
+      const clienteSeguro = await this.clienteSeguroRepository.findOne({
+        where: { id: idClienteSeguro },
+        relations: ['archivosSeguros'],
+      });
+
+      if (!clienteSeguro) {
+        throw new Error(
+          `ClienteSeguro con ID ${idClienteSeguro} no encontrado`,
+        );
+      }
+
+      //armar archivo
+      const archivoDto = {};
+    } catch (error) {
+      handleError(error, this.logger);
+    }
+  }
+
+  //obtener archivos
+  async obtenerArchivos(idClienteSeguro: string) {
+    try {
+      const clienteSeguro = await this.clienteSeguroRepository.findOne({
+        where: { id: idClienteSeguro },
+        relations: ['archivosSeguros'],
+      });
+
+      if (!clienteSeguro)
+        throw new Error(
+          `ClienteSeguro con ID ${idClienteSeguro} no encontrado`,
+        );
+
+      return clienteSeguro.archivosSeguros;
+    } catch (error) {
       handleError(error, this.logger);
     }
   }

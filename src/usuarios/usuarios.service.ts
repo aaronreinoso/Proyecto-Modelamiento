@@ -38,7 +38,7 @@ export class UsuariosService {
     try {
       const user = await this.usuarioRepository.findOne({
         where: { correo },
-        relations: ['roles'],
+        relations: ['roles', 'cliente'],
       });
 
       if (!user || user.contrasenia !== contrasenia) {

@@ -43,4 +43,8 @@ export class CreateClienteSeguroDto {
   @Type(() => Date)
   @IsOptional()
   fechaProximoPago: Date;
+
+  @IsString()
+  @IsOptional()
+  firma?: string; // Firma del cliente, opcional
 }
