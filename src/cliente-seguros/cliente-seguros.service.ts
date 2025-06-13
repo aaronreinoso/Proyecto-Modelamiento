@@ -130,27 +130,6 @@ export class ClienteSegurosService {
     }
   }
 
-  //subir Archivos
-  async subirArchivo(idClienteSeguro: string, archivos: string[]) {
-    try {
-      const clienteSeguro = await this.clienteSeguroRepository.findOne({
-        where: { id: idClienteSeguro },
-        relations: ['archivosSeguros'],
-      });
-
-      if (!clienteSeguro) {
-        throw new Error(
-          `ClienteSeguro con ID ${idClienteSeguro} no encontrado`,
-        );
-      }
-
-      //armar archivo
-      const archivoDto = {};
-    } catch (error) {
-      handleError(error, this.logger);
-    }
-  }
-
   //obtener archivos
   async obtenerArchivos(idClienteSeguro: string) {
     try {
@@ -170,25 +149,26 @@ export class ClienteSegurosService {
     }
   }
 
-  //actualizar estado de archivos subidos
-  async actualizarEstadoArchivos(idClienteSeguro: string, estado: boolean) {
-    try {
+  async cambiarOption(idClienteSeguro:string){
+    try{
       const clienteSeguro = await this.clienteSeguroRepository.findOne({
-        where: { id: idClienteSeguro },
+        where: { id: idClienteSeguro }, relations: ['cliente']
       });
-
-      if (!clienteSeguro) {
-        throw new Error(
-          `ClienteSeguro con ID ${idClienteSeguro} no encontrado`,
-        );
+      if(!clienteSeguro){
+        throw new Error(`ClienteSeguro con ID ${idClienteSeguro} no encontrado`);
       }
 
-      clienteSeguro.archivosSubidos = estado;
-      await this.clienteSeguroRepository.save(clienteSeguro);
+      const updateCliente = {
+        ...clienteSeguro,
+        option: !clienteSeguro.option
+      }
+      await this.clienteSeguroRepository.save(updateCliente);
+
       return {
-        message: `Estado de archivos actualizado exitosamente para el cliente con ID ${idClienteSeguro}`,
+        message: `Opcion cambiada exitosamente para el cliente con ID ${idClienteSeguro}`,
       };
-    } catch (error) {
+
+    }catch(error){
       handleError(error, this.logger);
     }
   }

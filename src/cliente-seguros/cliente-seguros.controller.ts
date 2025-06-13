@@ -14,7 +14,7 @@ import { ClienteSeguro } from './entities/cliente-seguro.entity';
 
 @Controller('cliente-seguros')
 export class ClienteSegurosController {
-  constructor(private readonly clienteSegurosService: ClienteSegurosService) {}
+  constructor(private readonly clienteSegurosService: ClienteSegurosService) { }
 
   @Post('asignar')
   async asignalSeguroACliente(
@@ -44,6 +44,13 @@ export class ClienteSegurosController {
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.clienteSegurosService.obtenerClienteSeguro(id);
+  }
+
+  @Patch('option/:idClienteSeguro')
+  option(
+    @Param('idClienteSeguro') idClienteSeguro: string,
+  ) {
+    return this.clienteSegurosService.cambiarOption(idClienteSeguro);
   }
 
   @Patch('firmar/:idClienteSeguro')

@@ -47,4 +47,8 @@ export class CreateClienteSeguroDto {
   @IsString()
   @IsOptional()
   firma?: string; // Firma del cliente, opcional
+
+  @IsBoolean()
+  @IsOptional()
+  option?: boolean; // Opción del cliente, opcional
 }

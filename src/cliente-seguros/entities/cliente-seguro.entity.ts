@@ -33,12 +33,11 @@ export class ClienteSeguro {
   @Column('date', { nullable: true })
   fechaProximoPago: Date;
 
-  @Column('text', { nullable: true, default: 'null' })
+  @Column('text', { nullable: true, default: '' })
   firma: string;
 
-  //nueva columna para el estado de la subida de archivos, debe estar por defecto en 'pendiente', y debe estar por defecto en false
-  @Column('boolean', { default: false })
-  archivosSubidos: boolean;
+  @Column('boolean',{default: false})
+  option: boolean
 
   //conexiones entre tablas
   @ManyToOne(() => Cliente, (cliente) => cliente.segurosCliente)
