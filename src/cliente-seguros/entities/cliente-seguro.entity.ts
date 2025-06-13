@@ -36,6 +36,10 @@ export class ClienteSeguro {
   @Column('text', { nullable: true, default: 'null' })
   firma: string;
 
+  //nueva columna para el estado de la subida de archivos, debe estar por defecto en 'pendiente', y debe estar por defecto en false
+  @Column('boolean', { default: false })
+  archivosSubidos: boolean;
+
   //conexiones entre tablas
   @ManyToOne(() => Cliente, (cliente) => cliente.segurosCliente)
   @JoinColumn({ name: 'idCliente' })
