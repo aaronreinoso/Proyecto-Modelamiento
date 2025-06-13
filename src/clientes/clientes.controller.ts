@@ -21,15 +21,19 @@ export class ClientesController {
     return this.clientesService.crearCliente(createClienteDto);
   }
 
-@Post('contratarSeguro')
-contratarSeguro(@Body() createClienteSeguroDto: CreateClienteSeguroDto) {
-  const { idCliente, idSeguro, ...datosContrato } = createClienteSeguroDto;
-  
-  return this.clientesService.contratarSeguro(idCliente, idSeguro, datosContrato);
-}
+  @Post('contratarSeguro')
+  contratarSeguro(@Body() createClienteSeguroDto: CreateClienteSeguroDto) {
+    const { idCliente, idSeguro, ...datosContrato } = createClienteSeguroDto;
+
+    return this.clientesService.contratarSeguro(
+      idCliente,
+      idSeguro,
+      datosContrato,
+    );
+  }
 
   @Get()
-  obtenerUsuarios() {
+  obtenerClientes() {
     return this.clientesService.obtenerClientes();
   }
 
