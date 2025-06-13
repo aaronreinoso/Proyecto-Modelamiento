@@ -6,6 +6,8 @@ import {
   Patch,
   Param,
   Delete,
+  HttpStatus,
+  HttpException,
 } from '@nestjs/common';
 import { ClienteSegurosService } from './cliente-seguros.service';
 import { CreateClienteSeguroDto } from './dto/create-cliente-seguro.dto';
@@ -46,6 +48,28 @@ export class ClienteSegurosController {
     return this.clienteSegurosService.obtenerClienteSeguro(id);
   }
 
+// Endpoint para aprobar/rechazar archivos (AGENTE)
+  @Patch('aprobar-archivos/:id')
+  async aprobarArchivos(
+    @Param('id') id: string,
+    @Body() body: { estado: boolean }
+  ) {
+    try {
+      const result = await this.clienteSegurosService.actualizarEstadoArchivos(id, body.estado);
+            if(!result) throw new Error('')
+
+      return {
+        statusCode: HttpStatus.OK,
+        message: result.message,
+      };
+    } catch (error) {
+      throw new HttpException(
+        error.message || 'Error al actualizar estado de archivos',
+        HttpStatus.BAD_REQUEST
+      );
+    }
+  }
+
   @Patch('firmar/:idClienteSeguro')
   firmar(
     @Param('idClienteSeguro') idClienteSeguro: string,
@@ -61,19 +85,7 @@ export class ClienteSegurosController {
   ) {
     return this.clienteSegurosService.update(+id, updateClienteSeguroDto);
   }
-
-  //actualizar el estado de los archivos subidos
-  @Patch('actualizarEstadoArchivos/:idClienteSeguro')
-  actualizarEstadoArchivos(
-    @Param('idClienteSeguro') idClienteSeguro: string,
-    @Body('estado') estado: boolean,
-  ) {
-    return this.clienteSegurosService.actualizarEstadoArchivos(
-      idClienteSeguro,
-      estado,
-    );
-  }
-
+  
   @Delete(':id')
   remove(@Param('id') id: string) {
     return this.clienteSegurosService.remove(id);
