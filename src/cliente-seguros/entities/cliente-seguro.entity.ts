@@ -38,7 +38,7 @@ export class ClienteSeguro {
 
   //nueva columna para el estado de la subida de archivos, debe estar por defecto en 'pendiente', y debe estar por defecto en false
   @Column('boolean', { default: false })
-  archivosSubidos: boolean;
+  archivosAprobados: boolean;
 
   //conexiones entre tablas
   @ManyToOne(() => Cliente, (cliente) => cliente.segurosCliente)

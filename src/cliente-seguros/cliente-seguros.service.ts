@@ -119,6 +119,7 @@ export class ClienteSegurosService {
         );
       }
 
+
       // Guardar la imagen base64 en el campo de firma
       clienteSeguro.firma = imagenBase64;
       await this.clienteSeguroRepository.save(clienteSeguro);
@@ -183,7 +184,7 @@ export class ClienteSegurosService {
         );
       }
 
-      clienteSeguro.archivosSubidos = estado;
+      clienteSeguro.archivosAprobados = estado;
       await this.clienteSeguroRepository.save(clienteSeguro);
       return {
         message: `Estado de archivos actualizado exitosamente para el cliente con ID ${idClienteSeguro}`,
