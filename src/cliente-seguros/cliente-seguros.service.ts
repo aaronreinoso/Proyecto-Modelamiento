@@ -169,4 +169,27 @@ export class ClienteSegurosService {
       handleError(error, this.logger);
     }
   }
+
+  //actualizar estado de archivos subidos
+  async actualizarEstadoArchivos(idClienteSeguro: string, estado: boolean) {
+    try {
+      const clienteSeguro = await this.clienteSeguroRepository.findOne({
+        where: { id: idClienteSeguro },
+      });
+
+      if (!clienteSeguro) {
+        throw new Error(
+          `ClienteSeguro con ID ${idClienteSeguro} no encontrado`,
+        );
+      }
+
+      clienteSeguro.archivosSubidos = estado;
+      await this.clienteSeguroRepository.save(clienteSeguro);
+      return {
+        message: `Estado de archivos actualizado exitosamente para el cliente con ID ${idClienteSeguro}`,
+      };
+    } catch (error) {
+      handleError(error, this.logger);
+    }
+  }
 }

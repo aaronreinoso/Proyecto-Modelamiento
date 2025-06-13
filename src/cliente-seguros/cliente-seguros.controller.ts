@@ -1,4 +1,12 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+} from '@nestjs/common';
 import { ClienteSegurosService } from './cliente-seguros.service';
 import { CreateClienteSeguroDto } from './dto/create-cliente-seguro.dto';
 import { UpdateClienteSeguroDto } from './dto/update-cliente-seguro.dto';
@@ -10,9 +18,12 @@ export class ClienteSegurosController {
 
   @Post('asignar')
   async asignalSeguroACliente(
-    @Body() createClienteSeguroDto: CreateClienteSeguroDto,): Promise<ClienteSeguro> {
+    @Body() createClienteSeguroDto: CreateClienteSeguroDto,
+  ): Promise<ClienteSeguro> {
     const clienteSeguro =
-      await this.clienteSegurosService.asignarSeguroACliente(createClienteSeguroDto);
+      await this.clienteSegurosService.asignarSeguroACliente(
+        createClienteSeguroDto,
+      );
     if (!clienteSeguro) {
       throw new Error('Failed to assign seguro to cliente');
     }
@@ -22,7 +33,7 @@ export class ClienteSegurosController {
 
   @Get('obtenerArchivos/:idClienteSeguro')
   obtenerArchivos(@Param('idClienteSeguro') idClienteSeguro: string) {
-    return this.clienteSegurosService.obtenerArchivos(idClienteSeguro)
+    return this.clienteSegurosService.obtenerArchivos(idClienteSeguro);
   }
 
   @Get()
@@ -44,8 +55,23 @@ export class ClienteSegurosController {
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateClienteSeguroDto: UpdateClienteSeguroDto) {
+  update(
+    @Param('id') id: string,
+    @Body() updateClienteSeguroDto: UpdateClienteSeguroDto,
+  ) {
     return this.clienteSegurosService.update(+id, updateClienteSeguroDto);
+  }
+
+  //actualizar el estado de los archivos subidos
+  @Patch('actualizarEstadoArchivos/:idClienteSeguro')
+  actualizarEstadoArchivos(
+    @Param('idClienteSeguro') idClienteSeguro: string,
+    @Body('estado') estado: boolean,
+  ) {
+    return this.clienteSegurosService.actualizarEstadoArchivos(
+      idClienteSeguro,
+      estado,
+    );
   }
 
   @Delete(':id')
