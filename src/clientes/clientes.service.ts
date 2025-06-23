@@ -51,7 +51,7 @@ export class ClientesService {
    */
   async crearCliente(createClienteDto: CreateClienteDto) {
     try {
-      const { cedula, correo, contrasenia } = createClienteDto;
+      const { cedula, correo, } = createClienteDto;
 
       // 1. Verificar si el cliente ya existe por cédula
       const clienteExistente = await this.clienteRepository.findOne({
@@ -95,7 +95,7 @@ export class ClientesService {
         const nuevoCliente = this.clienteRepository.create(createClienteDto);
         const nuevoUsuario = this.usuarioRepository.create({
           correo,
-          contrasenia,
+          contrasenia : cedula,
           roles: [clienteRole],
         });
 

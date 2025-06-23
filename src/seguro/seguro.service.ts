@@ -26,8 +26,15 @@ export class SeguroService {
 
   async crearSeguro(createSeguroDto: CreateSeguroDto) {
     try {
-      const { tipoSeguro, coberturas, beneficios, ...rest } = createSeguroDto;
-
+      const {
+        tipoSeguro,
+        coberturas,
+        beneficios,
+        valoraPagar,
+        valorCobertura,
+        duracion,
+        ...rest
+      } = createSeguroDto;
       // Buscar la entidad TipoSeguro
       const tipoSeguroEntity = await this.TipoSeguroRepository.findOne({
         where: { id: tipoSeguro },
@@ -51,6 +58,9 @@ export class SeguroService {
       // Crear el seguro con las relaciones
       const seguro = this.SeguroServiceRepository.create({
         ...rest,
+        valoraPagar,
+        valorCobertura: valorCobertura,
+        duracion,
         tipoSeguro: tipoSeguroEntity,
         coberturas: coberturasEntities,
         beneficios: beneficiosEntities,
@@ -65,7 +75,7 @@ export class SeguroService {
   async obtenerSeguro() {
     try {
       const seguros = await this.SeguroServiceRepository.find({
-        relations: ['tipoSeguro', 'coberturas', 'beneficios'],
+        relations: ['tipoSeguro', 'coberturas', 'beneficios', 'clientesSeguro'],
       });
 
       if (!seguros) {
@@ -111,7 +121,7 @@ async actualizarSeguro(id: string, updateSeguroDto: UpdateSeguroDto) {
     }
 
     // Actualizar datos básicos
-    const { coberturas, beneficios, ...rest } = updateSeguroDto;
+    const { coberturas, beneficios, valoraPagar, valorCobertura, ...rest } = updateSeguroDto;
     Object.assign(seguro, rest);
 
     // Actualizar coberturas si se proporcionan
@@ -128,6 +138,14 @@ async actualizarSeguro(id: string, updateSeguroDto: UpdateSeguroDto) {
         where: { id: In(beneficios) },
       });
       seguro.beneficios = beneficiosAc;
+    }
+
+    if(valoraPagar !== undefined){
+      seguro.valoraPagar = valoraPagar;
+    }
+
+    if(valorCobertura !== undefined){
+      seguro.valorCobertura = valorCobertura;
     }
 
     return await this.SeguroServiceRepository.save(seguro);

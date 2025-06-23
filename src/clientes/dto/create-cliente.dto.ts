@@ -32,11 +32,11 @@ export class CreateClienteDto {
 
     @IsEmail()
     @IsOptional()
-    correo?: string;
+    correo: string;
 
     @IsString()
     @IsNotEmpty()
     @IsOptional()
-    contrasenia: string;
+    contrasenia?: string;
     
 }

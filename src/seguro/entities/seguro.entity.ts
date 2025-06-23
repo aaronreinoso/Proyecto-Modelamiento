@@ -25,6 +25,12 @@ export class Seguro {
   @Column('float')
   valoraPagar: number;
 
+  @Column('float', { nullable: true })
+  valorCobertura?: number; // Para seguros de salud
+
+  @Column('text', { nullable: true })
+  duracion?: string; 
+
   @ManyToOne(() => TipoSeguro, (tipoSeguro) => tipoSeguro.seguros)
   tipoSeguro: TipoSeguro;
 

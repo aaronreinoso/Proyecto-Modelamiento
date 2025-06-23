@@ -2,6 +2,7 @@ import {
   ArrayNotEmpty,
   IsArray,
   IsNumber,
+  IsOptional,
   IsString,
   IsUUID,
 } from 'class-validator';
@@ -28,4 +29,13 @@ export class CreateSeguroDto {
   @ArrayNotEmpty()
   @IsUUID('all', { each: true })
   beneficios: string[];
+
+  @IsNumber()
+  @IsOptional()
+  valorCobertura?: number; 
+
+  @IsString()
+  @IsOptional()
+  duracion?: string;
+
 }
