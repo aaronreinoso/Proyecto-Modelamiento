@@ -42,35 +42,35 @@ export class PagoService {
         throw new Error('ClienteSeguro no encontrado (no tiene contrato)');
       }
 
-      //Cambiar el estado de pago
-      clienteSeguro.pago = true;
-
-      const fechaPago = clienteSeguro.fechaProximoPago; // fecha actual de pago
-      const fechaFinContrato = clienteSeguro.fechaFinContrato; // fecha de fin de contrato
-
-      let nuevaFechaProximoPago: Date;
-
-      switch (clienteSeguro.seguro.tipoPago.toLowerCase()) {
-        case 'mensual':
-          nuevaFechaProximoPago = new Date(fechaPago);
-          nuevaFechaProximoPago.setMonth(nuevaFechaProximoPago.getMonth() + 1);
-                await this.clienteSeguroRepository.save(clienteSeguro);
-
-          break;
-        case 'trimestral':
-          nuevaFechaProximoPago = new Date(fechaPago);
-          nuevaFechaProximoPago.setMonth(nuevaFechaProximoPago.getMonth() + 3);
-          break;
-        case 'anual':
-          nuevaFechaProximoPago = new Date(fechaPago);
-          nuevaFechaProximoPago.setFullYear(nuevaFechaProximoPago.getFullYear() + 1);
-          break;
-        default:
-          nuevaFechaProximoPago = new Date(fechaPago);
-          nuevaFechaProximoPago.setMonth(nuevaFechaProximoPago.getMonth() + 1);
-          break;
+      // Cambiar la fecha proximoPago dependiendo del tipoPago
+      if (clienteSeguro.seguro && clienteSeguro.seguro.tipoPago) {
+        // Asegúrate de tener un campo proximoPago en el modelo clienteSeguro
+        let proximoPago = clienteSeguro.fechaProximoPago ? new Date(clienteSeguro.fechaProximoPago) : new Date(fecha);
+        switch (clienteSeguro.seguro.tipoPago) {
+          case 'Anual':
+            proximoPago.setFullYear(proximoPago.getFullYear() + 1);
+            break;
+          case 'Mensual':
+            proximoPago.setMonth(proximoPago.getMonth() + 1);
+            break;
+          case 'Trimestral':
+            proximoPago.setMonth(proximoPago.getMonth() + 3);
+            break;
+          default:
+            // Si hay otro tipo, podrías lanzar un error o manejarlo aquí
+            throw new Error(`Tipo de pago desconocido: ${clienteSeguro.seguro.tipoPago}`);
+        }
+        const fechaFinContrato = new Date(clienteSeguro.fechaFinContrato);
+        if (proximoPago.getDate() <= fechaFinContrato.getDate()) {
+          clienteSeguro.fechaProximoPago = proximoPago;
+        } else {
+          // Si el siguiente pago sería después de la fecha de fin de contrato, no actualizar (puedes poner null)
+          clienteSeguro.fechaProximoPago = clienteSeguro.fechaProximoPago;
+        }
       }
 
+      // Guardar los cambios en la base de datos
+      await this.clienteSeguroRepository.save(clienteSeguro);
 
 
       const nuevoPago = this.pagoRepository.create({
