@@ -5,7 +5,7 @@ import { CreatePagoDto } from './dto/create-pago.dto';
 import { UpdatePagoDto } from './dto/update-pago.dto';
 import { Pago } from './entities/pago.entity';
 import { Cliente } from 'src/clientes/entities/cliente.entity';
-import { ClienteSeguro} from 'src/cliente-seguros/entities/cliente-seguro.entity';
+import { ClienteSeguro } from 'src/cliente-seguros/entities/cliente-seguro.entity';
 import { handleError } from 'src/utils/handleError';
 
 @Injectable()
@@ -21,7 +21,7 @@ export class PagoService {
 
     @InjectRepository(ClienteSeguro)
     private readonly clienteSeguroRepository: Repository<ClienteSeguro>,
-  ) {}
+  ) { }
 
   async realizarPago(createPagoDto: CreatePagoDto) {
     try {
@@ -45,26 +45,32 @@ export class PagoService {
       //Cambiar el estado de pago
       clienteSeguro.pago = true;
 
-      
+      const fechaPago = clienteSeguro.fechaProximoPago; // fecha actual de pago
+      const fechaFinContrato = clienteSeguro.fechaFinContrato; // fecha de fin de contrato
 
-      /*Actualizar Fecha de proximo pago
-      const fechaPago = new Date(fecha);
+      let nuevaFechaProximoPago: Date;
+
       switch (clienteSeguro.seguro.tipoPago.toLowerCase()) {
         case 'mensual':
-          clienteSeguro.fechaProximoPago = new Date(new Date(fechaPago).setMonth(fechaPago.getMonth() + 1));
+          nuevaFechaProximoPago = new Date(fechaPago);
+          nuevaFechaProximoPago.setMonth(nuevaFechaProximoPago.getMonth() + 1);
+                await this.clienteSeguroRepository.save(clienteSeguro);
+
           break;
         case 'trimestral':
-          clienteSeguro.fechaProximoPago = new Date(new Date(fechaPago).setMonth(fechaPago.getMonth() + 3));
+          nuevaFechaProximoPago = new Date(fechaPago);
+          nuevaFechaProximoPago.setMonth(nuevaFechaProximoPago.getMonth() + 3);
           break;
         case 'anual':
-          clienteSeguro.fechaProximoPago = new Date(new Date(fechaPago).setFullYear(fechaPago.getFullYear() + 1));
+          nuevaFechaProximoPago = new Date(fechaPago);
+          nuevaFechaProximoPago.setFullYear(nuevaFechaProximoPago.getFullYear() + 1);
           break;
         default:
-          // Si no se reconoce el tipoPago, por defecto mensual
-          clienteSeguro.fechaProximoPago = new Date(new Date(fechaPago).setMonth(fechaPago.getMonth() + 1));
-    }
-          */
-    
+          nuevaFechaProximoPago = new Date(fechaPago);
+          nuevaFechaProximoPago.setMonth(nuevaFechaProximoPago.getMonth() + 1);
+          break;
+      }
+
 
 
       const nuevoPago = this.pagoRepository.create({
@@ -72,6 +78,7 @@ export class PagoService {
         idClienteSeguro,
         fecha,
       });
+
 
       return await this.pagoRepository.save(nuevoPago);
     } catch (error) {
@@ -88,11 +95,11 @@ export class PagoService {
   }
 
   async obtenerUno(id: number) {
-   
+
   }
 
   async actualizar(id: number, updatePagoDto: UpdatePagoDto) {
-    
+
   }
 
   async eliminar(id: number) {

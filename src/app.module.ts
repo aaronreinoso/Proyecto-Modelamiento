@@ -12,6 +12,7 @@ import { ArchivoReembolzosModule } from './archivo-reembolzos/archivo-reembolzos
 import { TipoSeguroModule } from './tipo-seguro/tipo-seguro.module';
 import { ArchivosSeguroModule } from './archivos-seguro/archivos-seguro.module';
 import { ClienteSegurosModule } from './cliente-seguros/cliente-seguros.module';
+import { PagoModule } from './pago/pago.module';
 
 @Module({
   imports: [
@@ -49,6 +50,8 @@ import { ClienteSegurosModule } from './cliente-seguros/cliente-seguros.module';
     TipoSeguroModule,
 
     ArchivosSeguroModule,
+
+    PagoModule,
   ],
 })
 export class AppModule {}

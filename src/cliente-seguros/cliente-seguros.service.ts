@@ -118,6 +118,12 @@ export class ClienteSegurosService {
           `ClienteSeguro con ID ${idClienteSeguro} no encontrado`,
         );
       }
+      //Actualizar la fecha del siguiente pago
+
+      clienteSeguro.fechaProximoPago = new Date(); //sumarle 5dias a la fecha actual
+      clienteSeguro.fechaProximoPago.setDate(
+        clienteSeguro.fechaProximoPago.getDate() + 5,
+      );
 
       // Guardar la imagen base64 en el campo de firma
       clienteSeguro.firma = imagenBase64;
