@@ -119,7 +119,6 @@ export class ClienteSegurosService {
         );
       }
 
-
       // Guardar la imagen base64 en el campo de firma
       clienteSeguro.firma = imagenBase64;
       await this.clienteSeguroRepository.save(clienteSeguro);
@@ -164,6 +163,12 @@ export class ClienteSegurosService {
         throw new Error(
           `ClienteSeguro con ID ${idClienteSeguro} no encontrado`,
         );
+
+      if (clienteSeguro.archivosAprobados === true) {
+        throw new Error(
+          `Los archivos del cliente ya han sido aprobados`,
+        );
+      }
 
       return clienteSeguro.archivosSeguros;
     } catch (error) {

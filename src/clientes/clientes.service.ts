@@ -30,7 +30,7 @@ export class ClientesService {
 
     //importar servicio de cliente-seguro
     private readonly clienteSegurosService: ClienteSegurosService,
-  ) { }
+  ) {}
 
   /**
    * Crea un nuevo cliente y lo asocia a un usuario.
@@ -51,7 +51,7 @@ export class ClientesService {
    */
   async crearCliente(createClienteDto: CreateClienteDto) {
     try {
-      const { cedula, correo, contrasenia } = createClienteDto;
+      const { cedula, correo, } = createClienteDto;
 
       // 1. Verificar si el cliente ya existe por cédula
       const clienteExistente = await this.clienteRepository.findOne({
@@ -95,7 +95,7 @@ export class ClientesService {
         const nuevoCliente = this.clienteRepository.create(createClienteDto);
         const nuevoUsuario = this.usuarioRepository.create({
           correo,
-          contrasenia,
+          contrasenia : cedula,
           roles: [clienteRole],
         });
 
@@ -130,20 +130,23 @@ export class ClientesService {
         estadoCivil: cliente.estadoCivil,
         usuario: cliente.usuario
           ? {
-            id: cliente.usuario.id,
-            correo: cliente.usuario.correo,
-            isActive: cliente.usuario.isActive,
-            roles: cliente.usuario.roles?.map((role) => role.nombreRol),
-          }
+              id: cliente.usuario.id,
+              correo: cliente.usuario.correo,
+              isActive: cliente.usuario.isActive,
+              roles: cliente.usuario.roles?.map((role) => role.nombreRol),
+            }
           : null,
         segurosCliente: cliente.segurosCliente.map((sc) => ({
           id: sc.id,
-          seguro: sc.seguro ? {
-            id: sc.seguro.id,
-            nombre: sc.seguro.nombre,
-            // otros campos que quieras mostrar
-          } : null
-        })) // puedes incluir más detalles si quieres
+          archivosAprobados: sc.archivosAprobados,
+          seguro: sc.seguro
+            ? {
+                id: sc.seguro.id,
+                nombre: sc.seguro.nombre,
+                // otros campos que quieras mostrar
+              }
+            : null,
+        })), // puedes incluir más detalles si quieres
       }));
     } catch (error) {
       handleError(error, this.logger);
@@ -167,12 +170,15 @@ export class ClientesService {
 
   async actualizarCliente(id: string, updateClienteDto: UpdateClienteDto) {
     try {
-
-      if ('cedula' in updateClienteDto || 'fechaNacimiento' in updateClienteDto) {
+      if (
+        'cedula' in updateClienteDto ||
+        'fechaNacimiento' in updateClienteDto
+      ) {
         throw new Error('No se puede actualizar cédula o fecha de nacimiento');
       }
       const cliente = await this.clienteRepository.findOne({
-        where: { id: id }, relations: ['usuario'],
+        where: { id: id },
+        relations: ['usuario'],
       });
       if (!cliente) {
         throw new Error('Cliente no encontrado');
@@ -187,8 +193,7 @@ export class ClientesService {
         throw new Error('Usuario no encontrado');
       }
 
-
-      const { correo, contrasenia, ...rest } = updateClienteDto
+      const { correo, contrasenia, ...rest } = updateClienteDto;
 
       // Verificar si el correo ya está en uso ANTES de actualizar
       if (correo && correo !== usuario.correo) {
@@ -197,7 +202,11 @@ export class ClientesService {
           relations: ['cliente'],
         });
 
-        if (usuarioExistente && usuarioExistente.cliente && usuarioExistente.cliente.id !== cliente.id) {
+        if (
+          usuarioExistente &&
+          usuarioExistente.cliente &&
+          usuarioExistente.cliente.id !== cliente.id
+        ) {
           throw new Error('El correo ya está en uso por otro cliente');
         }
       }
@@ -228,7 +237,7 @@ export class ClientesService {
       // Retornar el cliente actualizado
       return this.clienteRepository.findOne({
         where: { id: id },
-        relations: ['usuario']
+        relations: ['usuario'],
       });
     } catch (error) {
       handleError(error, this.logger);
@@ -259,12 +268,14 @@ export class ClientesService {
     }
   }
 
-  async contratarSeguro(idCliente: string, idSeguro: string,
+  async contratarSeguro(
+    idCliente: string,
+    idSeguro: string,
     datosContrato: {
-      beneficiarios?: string[],
-      preexistenciaMedica?: string[],
-    }) {
-
+      beneficiarios?: string[];
+      preexistenciaMedica?: string[];
+    },
+  ) {
     try {
       const cliente = await this.clienteRepository.findOne({
         where: { id: idCliente },
@@ -277,7 +288,7 @@ export class ClientesService {
 
       const seguro = await this.seguroRepository.findOne({
         where: { id: idSeguro },
-        relations: ['tipoSeguro']
+        relations: ['tipoSeguro'],
       });
       if (!seguro) {
         throw new Error(`Seguro no encontrado`);
@@ -297,7 +308,7 @@ export class ClientesService {
       // Verificar si el seguro ya está contratado por el cliente
       const segurosCliente = cliente.segurosCliente || [];
       const seguroExistente = segurosCliente.find(
-        seg => seg.seguro && seg.seguro.id === seguro.id
+        (seg) => seg.seguro && seg.seguro.id === seguro.id,
       );
       if (seguroExistente) {
         throw new Error(`El cliente ya tiene contratado este seguro`);
@@ -319,9 +330,9 @@ export class ClientesService {
       };
 
       // Llamar al servicio de asignación de seguro
-      return await this.clienteSegurosService.asignarSeguroACliente(createClienteSeguroDto);
-
-
+      return await this.clienteSegurosService.asignarSeguroACliente(
+        createClienteSeguroDto,
+      );
     } catch (error) {
       handleError(error, this.logger);
     }
