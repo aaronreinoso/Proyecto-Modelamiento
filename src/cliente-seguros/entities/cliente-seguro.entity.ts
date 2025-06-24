@@ -27,7 +27,7 @@ export class ClienteSeguro {
   @Column('date', { nullable: true })
   fechaFinContrato: Date;
 
-  @Column('date', { nullable: true })
+  @Column('date', {})
   fechaInicioContrato: Date;
 
   @Column('date', { nullable: true })

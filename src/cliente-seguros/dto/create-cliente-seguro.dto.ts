@@ -42,7 +42,7 @@ export class CreateClienteSeguroDto {
   @IsDate()
   @Type(() => Date)
   @IsOptional()
-  fechaProximoPago: Date;
+  fechaProximoPago?: Date;
 
   @IsString()
   @IsOptional()

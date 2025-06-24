@@ -326,7 +326,7 @@ export class ClientesService {
         fechaFinContrato: fechaFinContrato,
         fechaInicioContrato: fechaInicioContrato,
         //3dias por defecto
-        fechaProximoPago: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
+        fechaProximoPago: undefined,
       };
 
       // Llamar al servicio de asignación de seguro
