@@ -12,7 +12,7 @@ export class ReembolzosController {
   @UseInterceptors(FileFieldsInterceptor([
     { name: 'archivos', maxCount: 10 }, // Cambia el nombre y el número según tu frontend
   ]))
-  create(
+  solicitarReembolso(
     @Body() createReembolsoDto: CreateReembolzoDto,
     @UploadedFiles() files: { archivos?: Express.Multer.File[] }
   ) {
@@ -24,13 +24,13 @@ export class ReembolzosController {
   }
 
   @Get()
-  findAll() {
+  listarReembolsosDetallado() {
     return this.reembolzosService.listarReembolsos();
   }
 
   @Get(':id')
   findOne(@Param('id') id: string) {
-    return this.reembolzosService.findOne(+id);
+    return this.reembolzosService.reembolzoPorId(id);
   }
 
   @Patch(':id')
