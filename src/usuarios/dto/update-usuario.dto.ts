@@ -12,9 +12,14 @@ export class UpdateUsuarioDto extends PartialType(CreateUsuarioDto) {
   )
   correo: string;
 
+ // Para cambio de contraseña (no encriptado)
   @IsString()
   @IsOptional()
-  contrasenia: string;
+  contraseniaActual?: string;
+
+  @IsString()
+  @IsOptional()
+  contraseniaNueva?: string;
 
   //este campo es para asignar el rol al usuario
   @IsUUID()
