@@ -149,12 +149,21 @@ export class UsuariosService {
         throw new Error('Usuario no encontrado');
       }
 
-      const { correo, contrasenia, idRol, idCliente } = updateUsuarioDto;
+    const {
+      correo,
+      contraseniaActual,
+      contraseniaNueva,
+      idRol,
+      idCliente,
+    } = updateUsuarioDto;
 
-      // Actualizar contraseña si se proporciona
-      if (contrasenia) {
-        usuario.contrasenia = contrasenia;
+    // Cambiar contraseña solo si ambos campos están presentes
+    if (contraseniaActual && contraseniaNueva) {
+      if (contraseniaActual !== usuario.contrasenia) {
+        throw new Error('La contraseña actual es incorrecta');
       }
+      usuario.contrasenia = contraseniaNueva;
+    }
 
       // Actualizar correo si se proporciona y es diferente
       if (correo && correo !== usuario.correo) {
