@@ -25,7 +25,7 @@ export class ReembolzosController {
 
   @Get()
   findAll() {
-    return this.reembolzosService.findAll();
+    return this.reembolzosService.listarReembolsos();
   }
 
   @Get(':id')
