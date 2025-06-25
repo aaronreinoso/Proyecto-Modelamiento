@@ -1,15 +1,26 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseInterceptors, UploadedFiles } from '@nestjs/common';
 import { ReembolzosService } from './reembolzos.service';
 import { CreateReembolzoDto } from './dto/create-reembolzo.dto';
 import { UpdateReembolzoDto } from './dto/update-reembolzo.dto';
+import { FileFieldsInterceptor } from '@nestjs/platform-express';
 
 @Controller('reembolzos')
 export class ReembolzosController {
   constructor(private readonly reembolzosService: ReembolzosService) {}
 
   @Post()
-  create(@Body() createReembolzoDto: CreateReembolzoDto) {
-    return this.reembolzosService.create(createReembolzoDto);
+  @UseInterceptors(FileFieldsInterceptor([
+    { name: 'archivos', maxCount: 10 }, // Cambia el nombre y el número según tu frontend
+  ]))
+  create(
+    @Body() createReembolsoDto: CreateReembolzoDto,
+    @UploadedFiles() files: { archivos?: Express.Multer.File[] }
+  ) {
+    // files.archivos puede ser undefined si no se envían archivos
+    return this.reembolzosService.solicitarReembolso(
+      createReembolsoDto,
+      files.archivos ?? []
+    );
   }
 
   @Get()

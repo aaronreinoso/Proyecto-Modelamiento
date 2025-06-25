@@ -1,8 +1,23 @@
-import { IsString } from "class-validator";
+import { Type } from "class-transformer";
+import { IsNotEmpty, IsNumber, IsString, IsUUID } from "class-validator";
 
 export class CreateReembolzoDto {
 
-    @IsString()
-    idClienteSeguro: string;
-    
+  @IsUUID()
+  idClienteSeguro: string;
+
+  @IsUUID()
+  idSeguro: string;
+
+  @IsString()
+  @IsNotEmpty()
+  motivo: string;
+
+  @Type(()=>Number)
+  @IsNumber()
+  monto: number;
+
+  @IsString()
+  descripcion: string;
+
 }

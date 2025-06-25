@@ -5,7 +5,7 @@ import { JoinColumn, ManyToOne } from "typeorm";
 export class CreateArchivoReembolzoDto {
 
     @IsString()
-    idReembolzo: string;
+    idReembolso: string;
 
     @IsString()
     url: string;

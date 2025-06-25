@@ -1,12 +1,65 @@
 import { Injectable } from '@nestjs/common';
 import { CreateReembolzoDto } from './dto/create-reembolzo.dto';
 import { UpdateReembolzoDto } from './dto/update-reembolzo.dto';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Reembolzo } from './entities/reembolzo.entity';
+import { Repository } from 'typeorm';
+import { ArchivoReembolzo } from 'src/archivo-reembolzos/entities/archivo-reembolzo.entity';
+import { cloudinary } from 'src/cloudinary/cloudinary.config';
 
 @Injectable()
 export class ReembolzosService {
-  create(createReembolzoDto: CreateReembolzoDto) {
-    return 'This action adds a new reembolzo';
-  }
+  constructor(
+    @InjectRepository(Reembolzo)
+    private readonly reembolzoRepository: Repository<Reembolzo>,
+
+    @InjectRepository(ArchivoReembolzo)
+    private readonly archivoReembolzoRepository: Repository<ArchivoReembolzo>,
+  ) { }
+
+
+  
+async solicitarReembolso(
+  dto: CreateReembolzoDto,
+  archivos: Express.Multer.File[],
+) {
+  // 1. Subir todos los archivos a Cloudinary en paralelo
+  const resultados = await Promise.all(
+    archivos.map(archivo =>
+      new Promise<{ secure_url: string }>((resolve, reject) => {
+        const upload = cloudinary.uploader.upload_stream(
+          { resource_type: 'auto', folder: 'reembolsos' },
+          (error, result) => {
+            if (error) return reject(error);
+            resolve(result as { secure_url: string });
+          },
+        );
+        upload.end(archivo.buffer);
+      })
+    )
+  );
+
+  // 2. Crear el reembolso en la base de datos
+  const reembolso = this.reembolzoRepository.create(dto);
+  await this.reembolzoRepository.save(reembolso);
+
+  // 3. Guardar referencias de los archivos en la base de datos en paralelo
+  const archivosGuardados = await Promise.all(
+    resultados.map(result => {
+      const archivoReembolso = this.archivoReembolzoRepository.create({
+        url: result.secure_url,
+        reembolso: reembolso,
+      });
+      return this.archivoReembolzoRepository.save(archivoReembolso);
+    })
+  );
+
+  // 4. Retornar la información
+  return {
+    ...reembolso,
+    archivos: archivosGuardados,
+  };
+}
 
   findAll() {
     return `This action returns all reembolzos`;
