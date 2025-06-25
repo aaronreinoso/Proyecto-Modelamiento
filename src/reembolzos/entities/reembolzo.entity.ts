@@ -1,14 +1,12 @@
 import { ArchivoReembolzo } from "src/archivo-reembolzos/entities/archivo-reembolzo.entity";
-import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from "typeorm";
+import { ClienteSeguro } from "src/cliente-seguros/entities/cliente-seguro.entity";
+import { Column, Entity, JoinColumn, ManyToMany, ManyToOne, OneToMany, PrimaryGeneratedColumn } from "typeorm";
 
 @Entity()
 export class Reembolzo {
 
     @PrimaryGeneratedColumn('uuid') // Define correctamente la PK
     id: string;
-
-    @Column()
-    idClienteSeguro: string;
 
     @Column()
     idSeguro: string;
@@ -19,10 +17,13 @@ export class Reembolzo {
     @Column('float')
     monto: number;
 
-    @Column({ nullable: true })
+    @Column()
     descripcion: string;
 
     @OneToMany(() => ArchivoReembolzo, archivo => archivo.reembolso)
     archivosReembolzo: ArchivoReembolzo[];
 
+    @ManyToOne(() => ClienteSeguro, cliente => cliente.reembolsos)
+    @JoinColumn()
+    idClienteSeguro: ClienteSeguro;
 }

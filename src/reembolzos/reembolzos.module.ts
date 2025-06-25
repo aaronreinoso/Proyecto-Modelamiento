@@ -5,10 +5,11 @@ import { Type } from 'class-transformer';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Reembolzo } from './entities/reembolzo.entity';
 import { ArchivoReembolzo } from 'src/archivo-reembolzos/entities/archivo-reembolzo.entity';
+import { ClienteSeguro } from 'src/cliente-seguros/entities/cliente-seguro.entity';
 
 @Module({
   controllers: [ReembolzosController],
   providers: [ReembolzosService],
-  imports: [TypeOrmModule.forFeature([Reembolzo, ArchivoReembolzo])],
+  imports: [TypeOrmModule.forFeature([Reembolzo, ArchivoReembolzo, ClienteSeguro])],
 })
 export class ReembolzosModule {}

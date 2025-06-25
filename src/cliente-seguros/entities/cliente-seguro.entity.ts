@@ -1,5 +1,6 @@
 import { ArchivosSeguro } from 'src/archivos-seguro/entities/archivos-seguro.entity';
 import { Cliente } from 'src/clientes/entities/cliente.entity';
+import { Reembolzo } from 'src/reembolzos/entities/reembolzo.entity';
 import { Seguro } from 'src/seguro/entities/seguro.entity';
 import {
   Column,
@@ -54,4 +55,10 @@ export class ClienteSeguro {
     (archivosSeguro) => archivosSeguro.clienteSeguro,
   )
   archivosSeguros: ArchivosSeguro[];
+
+  //relacion con reembolso
+  @OneToMany( () => Reembolzo,
+    (reembolso) => reembolso.idClienteSeguro,
+  )
+  reembolsos: Reembolzo[];
 }
