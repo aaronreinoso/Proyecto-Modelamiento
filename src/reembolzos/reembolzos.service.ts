@@ -47,7 +47,7 @@ export class ReembolzosService {
         )
       );
 
-// 2. Crear el reembolso en la base de datos
+      // 2. Crear el reembolso en la base de datos
       // Asumiendo que tienes acceso a clienteSeguroRepository
       const clienteSeguro = await this.ClienteSeguroRepository.findOneByOrFail({ id: dto.idClienteSeguro });
 
@@ -81,17 +81,48 @@ export class ReembolzosService {
 
   async listarReembolsos() {
     try {
-    const reembolsos = await this.reembolzoRepository.find({
-        relations: ['cliente','archivos'],
+      const reembolsos = await this.reembolzoRepository.find({
+        relations: [
+          'idClienteSeguro',
+          'idClienteSeguro.cliente',
+          'idClienteSeguro.seguro',
+          'archivosReembolzo'
+        ],
       });
-      return reembolsos;
+
+      // Mapear para obtener los datos requeridos
+      return reembolsos.map(reembolso => ({
+        id: reembolso.id,
+        motivo: reembolso.motivo,
+        monto: reembolso.monto,
+        descripcion: reembolso.descripcion,
+        archivos: reembolso.archivosReembolzo,
+        nombreCompletoCliente: reembolso.idClienteSeguro?.cliente?.nombreCompleto,
+        correoCliente: reembolso.idClienteSeguro?.cliente?.usuario.correo,
+        nombreSeguro: reembolso.idClienteSeguro?.seguro?.nombre,
+      }));
     } catch (error) {
       handleError(error, this.logger);
     }
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} reembolzo`;
+  async reembolzoPorId(idReembolso: string) {
+    try { 
+      const reembolso = await this.reembolzoRepository.findOne({
+        where: { id: idReembolso },
+        relations: [
+          'idClienteSeguro',
+          'idClienteSeguro.cliente',
+          'idClienteSeguro.seguro',
+          'archivosReembolzo'
+        ],
+      });
+
+      // Si quieres sólo el primero, puedes usar [0] o usar findOne con condiciones
+      return reembolso;
+    } catch (error) {
+      handleError(error, this.logger);
+    }
   }
 
   update(id: number, updateReembolzoDto: UpdateReembolzoDto) {
