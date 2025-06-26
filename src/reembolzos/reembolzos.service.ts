@@ -21,10 +21,8 @@ export class ReembolzosService {
     private readonly archivoReembolzoRepository: Repository<ArchivoReembolzo>,
 
     @InjectRepository(ClienteSeguro)
-    private readonly ClienteSeguroRepository: Repository<ClienteSeguro>
-  ) { }
-
-
+    private readonly ClienteSeguroRepository: Repository<ClienteSeguro>,
+  ) {}
 
   async solicitarReembolso(
     dto: CreateReembolzoDto,
@@ -33,23 +31,25 @@ export class ReembolzosService {
     try {
       // 1. Subir todos los archivos a Cloudinary en paralelo
       const resultados = await Promise.all(
-        archivos.map(archivo =>
-          new Promise<{ secure_url: string }>((resolve, reject) => {
-            const upload = cloudinary.uploader.upload_stream(
-              { resource_type: 'auto', folder: 'reembolsos' },
-              (error, result) => {
-                if (error) return reject(error);
-                resolve(result as { secure_url: string });
-              },
-            );
-            upload.end(archivo.buffer);
-          })
-        )
+        archivos.map(
+          (archivo) =>
+            new Promise<{ secure_url: string }>((resolve, reject) => {
+              const upload = cloudinary.uploader.upload_stream(
+                { resource_type: 'auto', folder: 'reembolsos' },
+                (error, result) => {
+                  if (error) return reject(error);
+                  resolve(result as { secure_url: string });
+                },
+              );
+              upload.end(archivo.buffer);
+            }),
+        ),
       );
 
       // 2. Crear el reembolso en la base de datos
-      // Asumiendo que tienes acceso a clienteSeguroRepository
-      const clienteSeguro = await this.ClienteSeguroRepository.findOneByOrFail({ id: dto.idClienteSeguro });
+      const clienteSeguro = await this.ClienteSeguroRepository.findOneByOrFail({
+        id: dto.idClienteSeguro,
+      });
 
       const reembolso = this.reembolzoRepository.create({
         ...dto,
@@ -58,16 +58,16 @@ export class ReembolzosService {
       });
       await this.reembolzoRepository.save(reembolso);
 
-
-      // 3. Guardar referencias de los archivos en la base de datos en paralelo
+      // 3. Guardar referencias de los archivos en la base de datos en paralelo, incluyendo el nombre real
       const archivosGuardados = await Promise.all(
-        resultados.map(result => {
+        archivos.map((archivo, idx) => {
           const archivoReembolso = this.archivoReembolzoRepository.create({
-            url: result.secure_url,
+            url: resultados[idx].secure_url,
+            nombreArchivo: archivo.originalname, // Guardar el nombre real
             reembolso: reembolso,
           });
           return this.archivoReembolzoRepository.save(archivoReembolso);
-        })
+        }),
       );
 
       // 4. Retornar la información
@@ -87,18 +87,23 @@ export class ReembolzosService {
           'idClienteSeguro',
           'idClienteSeguro.cliente',
           'idClienteSeguro.seguro',
-          'archivosReembolzo'
+          'archivosReembolzo',
         ],
       });
 
       // Mapear para obtener los datos requeridos
-      return reembolsos.map(reembolso => ({
+      return reembolsos.map((reembolso) => ({
         id: reembolso.id,
         motivo: reembolso.motivo,
         monto: reembolso.monto,
         descripcion: reembolso.descripcion,
-        archivos: reembolso.archivosReembolzo,
-        nombreCompletoCliente: reembolso.idClienteSeguro?.cliente?.nombreCompleto,
+        archivos: reembolso.archivosReembolzo.map((archivo) => ({
+          id: archivo.id,
+          nombreArchivo: archivo.nombreArchivo, // Usar el nombre real guardado
+          url: archivo.url,
+        })),
+        nombreCompletoCliente:
+          reembolso.idClienteSeguro?.cliente?.nombreCompleto,
         correoCliente: reembolso.idClienteSeguro?.cliente?.usuario.correo,
         nombreSeguro: reembolso.idClienteSeguro?.seguro?.nombre,
       }));
@@ -108,19 +113,27 @@ export class ReembolzosService {
   }
 
   async reembolzoPorId(idReembolso: string) {
-    try { 
+    try {
       const reembolso = await this.reembolzoRepository.findOne({
         where: { id: idReembolso },
         relations: [
           'idClienteSeguro',
           'idClienteSeguro.cliente',
           'idClienteSeguro.seguro',
-          'archivosReembolzo'
+          'archivosReembolzo',
         ],
       });
 
-      // Si quieres sólo el primero, puedes usar [0] o usar findOne con condiciones
-      return reembolso;
+      if (!reembolso) return null;
+      // Retornar el reembolso con los nombres reales de los archivos
+      return {
+        ...reembolso,
+        archivos: reembolso.archivosReembolzo?.map((archivo) => ({
+          id: archivo.id,
+          nombreArchivo: archivo.nombreArchivo,
+          url: archivo.url,
+        })) || [],
+      };
     } catch (error) {
       handleError(error, this.logger);
     }
@@ -130,19 +143,19 @@ export class ReembolzosService {
     return `This action updates a #${id} reembolzo`;
   }
 
-    async actualizarEstadoReembolso(idReembolso: string, estado: string) {
+  async actualizarEstadoReembolso(idReembolso: string, estado: string) {
     try {
-    const reembolso = await this.reembolzoRepository.findOne({ where: { id: idReembolso } });
-      if (!reembolso)
-        throw new Error('Reembolso no encontrado');
+      const reembolso = await this.reembolzoRepository.findOne({
+        where: { id: idReembolso },
+      });
+      if (!reembolso) throw new Error('Reembolso no encontrado');
 
-      if (estado !== 'Aprobado' && estado !== 'Rechazado'){
+      if (estado !== 'Aprobado' && estado !== 'Rechazado') {
         throw new Error('Estado de reembolso inválido');
       }
 
       reembolso.estado = estado;
       await this.reembolzoRepository.save(reembolso);
-
     } catch (error) {
       handleError(error, this.logger);
     }
