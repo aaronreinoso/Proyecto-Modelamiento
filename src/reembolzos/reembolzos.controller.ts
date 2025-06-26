@@ -1,4 +1,14 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseInterceptors, UploadedFiles } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  UseInterceptors,
+  UploadedFiles,
+} from '@nestjs/common';
 import { ReembolzosService } from './reembolzos.service';
 import { CreateReembolzoDto } from './dto/create-reembolzo.dto';
 import { UpdateReembolzoDto } from './dto/update-reembolzo.dto';
@@ -9,17 +19,19 @@ export class ReembolzosController {
   constructor(private readonly reembolzosService: ReembolzosService) {}
 
   @Post()
-  @UseInterceptors(FileFieldsInterceptor([
-    { name: 'archivos', maxCount: 10 }, // Cambia el nombre y el número según tu frontend
-  ]))
+  @UseInterceptors(
+    FileFieldsInterceptor([
+      { name: 'archivos', maxCount: 10 }, // Cambia el nombre y el número según tu frontend
+    ]),
+  )
   solicitarReembolso(
     @Body() createReembolsoDto: CreateReembolzoDto,
-    @UploadedFiles() files: { archivos?: Express.Multer.File[] }
+    @UploadedFiles() files: { archivos?: Express.Multer.File[] },
   ) {
     // files.archivos puede ser undefined si no se envían archivos
     return this.reembolzosService.solicitarReembolso(
       createReembolsoDto,
-      files.archivos ?? []
+      files.archivos ?? [],
     );
   }
 
@@ -33,13 +45,16 @@ export class ReembolzosController {
     return this.reembolzosService.reembolzoPorId(id);
   }
 
-  @Patch('/actualizarEstado/:id')
-  actualizarEstado(@Param('id') id: string, @Body() estado: string) {
-    return this.reembolzosService.actualizarEstadoReembolso(id, estado);
+  @Patch('/actualizarEstado/:idReembolso')
+  actualizarEstado(@Param('idReembolso') idReembolso: string,  @Body() body: { estado: string }) {
+    return this.reembolzosService.actualizarEstadoReembolso(idReembolso, body.estado);
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateReembolzoDto: UpdateReembolzoDto) {
+  update(
+    @Param('id') id: string,
+    @Body() updateReembolzoDto: UpdateReembolzoDto,
+  ) {
     return this.reembolzosService.update(+id, updateReembolzoDto);
   }
 
