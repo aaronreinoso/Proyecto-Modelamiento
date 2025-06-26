@@ -20,6 +20,9 @@ export class Reembolzo {
     @Column()
     descripcion: string;
 
+    @Column({nullable: true})
+    estado?: string;
+
     @OneToMany(() => ArchivoReembolzo, archivo => archivo.reembolso)
     archivosReembolzo: ArchivoReembolzo[];
 

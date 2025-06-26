@@ -1,5 +1,5 @@
 import { Type } from "class-transformer";
-import { IsNotEmpty, IsNumber, IsString, IsUUID } from "class-validator";
+import { IsNotEmpty, IsNumber, IsOptional, IsString, IsUUID } from "class-validator";
 
 export class CreateReembolzoDto {
 
@@ -19,5 +19,9 @@ export class CreateReembolzoDto {
 
   @IsString()
   descripcion: string;
+
+  @IsString()
+  @IsOptional()
+  estado: string
 
 }

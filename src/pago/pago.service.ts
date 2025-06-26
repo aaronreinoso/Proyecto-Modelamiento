@@ -69,6 +69,8 @@ export class PagoService {
         }
       }
 
+      clienteSeguro.pago = true;
+
       // Guardar los cambios en la base de datos
       await this.clienteSeguroRepository.save(clienteSeguro);
 

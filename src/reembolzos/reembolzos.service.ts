@@ -53,6 +53,7 @@ export class ReembolzosService {
 
       const reembolso = this.reembolzoRepository.create({
         ...dto,
+        estado: 'Pendiente',
         idClienteSeguro: clienteSeguro, // Relación, no solo el UUID
       });
       await this.reembolzoRepository.save(reembolso);
@@ -127,6 +128,24 @@ export class ReembolzosService {
 
   update(id: number, updateReembolzoDto: UpdateReembolzoDto) {
     return `This action updates a #${id} reembolzo`;
+  }
+
+    async actualizarEstadoReembolso(idReembolso: string, estado: string) {
+    try {
+    const reembolso = await this.reembolzoRepository.findOne({ where: { id: idReembolso } });
+      if (!reembolso)
+        throw new Error('Reembolso no encontrado');
+
+      if (estado !== 'Aprobado' && estado !== 'Rechazado'){
+        throw new Error('Estado de reembolso inválido');
+      }
+
+      reembolso.estado = estado;
+      await this.reembolzoRepository.save(reembolso);
+
+    } catch (error) {
+      handleError(error, this.logger);
+    }
   }
 
   remove(id: number) {

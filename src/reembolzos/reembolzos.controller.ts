@@ -33,6 +33,11 @@ export class ReembolzosController {
     return this.reembolzosService.reembolzoPorId(id);
   }
 
+  @Patch('/actualizarEstado/:id')
+  actualizarEstado(@Param('id') id: string, @Body() estado: string) {
+    return this.reembolzosService.actualizarEstadoReembolso(id, estado);
+  }
+
   @Patch(':id')
   update(@Param('id') id: string, @Body() updateReembolzoDto: UpdateReembolzoDto) {
     return this.reembolzosService.update(+id, updateReembolzoDto);
