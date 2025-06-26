@@ -97,6 +97,7 @@ export class ReembolzosService {
         motivo: reembolso.motivo,
         monto: reembolso.monto,
         descripcion: reembolso.descripcion,
+        estado: reembolso.estado,
         archivos: reembolso.archivosReembolzo.map((archivo) => ({
           id: archivo.id,
           nombreArchivo: archivo.nombreArchivo, // Usar el nombre real guardado
