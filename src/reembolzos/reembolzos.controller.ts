@@ -16,7 +16,7 @@ import { FileFieldsInterceptor } from '@nestjs/platform-express';
 
 @Controller('reembolzos')
 export class ReembolzosController {
-  constructor(private readonly reembolzosService: ReembolzosService) {}
+  constructor(private readonly reembolzosService: ReembolzosService) { }
 
   @Post()
   @UseInterceptors(
@@ -45,8 +45,15 @@ export class ReembolzosController {
     return this.reembolzosService.reembolzoPorId(id);
   }
 
+  @Get('reembolsosCliente/:idClienteSeguro')
+  reembolsosClienteSeguro(
+    @Param('idClienteSeguro') idClienteSeguro: string,) {
+    return this.reembolzosService.listarReembolsosCliente(idClienteSeguro);
+  }
+
+
   @Patch('/actualizarEstado/:idReembolso')
-  actualizarEstado(@Param('idReembolso') idReembolso: string,  @Body() body: { estado: string }) {
+  actualizarEstado(@Param('idReembolso') idReembolso: string, @Body() body: { estado: string }) {
     return this.reembolzosService.actualizarEstadoReembolso(idReembolso, body.estado);
   }
 

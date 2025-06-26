@@ -161,6 +161,17 @@ export class ReembolzosService {
     }
   }
 
+  async listarReembolsosCliente(idClienteSeguro: string){
+    try{
+      return await this.reembolzoRepository.find({
+        where: { idClienteSeguro: { id: idClienteSeguro } },
+        relations: ['idClienteSeguro', 'idClienteSeguro.cliente', 'idClienteSeguro.seguro', 'archivosReembolzo'],
+      })
+    }catch(error){
+      handleError(error, this.logger)
+    }
+  }
+
   remove(id: number) {
     return `This action removes a #${id} reembolzo`;
   }
