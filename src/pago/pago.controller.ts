@@ -13,8 +13,8 @@ export class PagoController {
   }
 
   @Get()
-  obtenerTodos() {
-    return this.pagoService.obtenerTodos();
+  obtenerPagos() {
+    return this.pagoService.obtenerPagos();
   }
 
   @Get(':id')

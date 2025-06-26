@@ -61,7 +61,7 @@ export class PagoService {
             throw new Error(`Tipo de pago desconocido: ${clienteSeguro.seguro.tipoPago}`);
         }
         const fechaFinContrato = new Date(clienteSeguro.fechaFinContrato);
-        if (proximoPago.getDate() <= fechaFinContrato.getDate()) {
+        if (proximoPago.getTime() <= fechaFinContrato.getTime()) {
           clienteSeguro.fechaProximoPago = proximoPago;
         } else {
           // Si el siguiente pago sería después de la fecha de fin de contrato, no actualizar (puedes poner null)
@@ -88,7 +88,7 @@ export class PagoService {
     }
   }
 
-  async obtenerTodos() {
+  async obtenerPagos() {
     try {
       return await this.pagoRepository.find({ relations: ['cliente', 'clienteSeguro'] });
     } catch (error) {
