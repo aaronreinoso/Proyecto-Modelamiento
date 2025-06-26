@@ -38,6 +38,11 @@ export class ClienteSegurosController {
     return this.clienteSegurosService.obtenerArchivos(idClienteSeguro);
   }
 
+  @Get('obtenerContrato/:idClienteSeguro')
+  obtenerClienteSeguro(@Param('idClienteSeguro') idClienteSeguro: string) {
+    return this.clienteSegurosService.obtenerContrato(idClienteSeguro);
+  }
+
   @Get()
   findAll() {
     return this.clienteSegurosService.findAll();

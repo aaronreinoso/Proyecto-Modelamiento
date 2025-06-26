@@ -88,15 +88,26 @@ export class PagoService {
     }
   }
 
-  async obtenerPagos() {
+  async obtenerPagosClienteSeguro(idClienteSeguro: string) {
     try {
-      return await this.pagoRepository.find({ relations: ['cliente', 'clienteSeguro'] });
+      const clienteSeguro = await this.clienteSeguroRepository.findOne({
+        where: { id: idClienteSeguro },
+        relations: ['cliente', 'seguro'],
+      });
+      if (!clienteSeguro) {
+        throw new Error('ClienteSeguro no encontrado');
+      }
+      const pagos = await this.pagoRepository.find({where: { idClienteSeguro }});
+      return {
+        clienteSeguro,
+        pagos
+      };
     } catch (error) {
       handleError(error, this.logger);
     }
   }
 
-  async obtenerUno(id: number) {
+  async obtener() {
 
   }
 
