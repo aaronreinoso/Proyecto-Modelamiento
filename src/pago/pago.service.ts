@@ -61,7 +61,7 @@ export class PagoService {
             throw new Error(`Tipo de pago desconocido: ${clienteSeguro.seguro.tipoPago}`);
         }
         const fechaFinContrato = new Date(clienteSeguro.fechaFinContrato);
-        if (proximoPago.getDate() <= fechaFinContrato.getDate()) {
+        if (proximoPago.getTime() <= fechaFinContrato.getTime()) {
           clienteSeguro.fechaProximoPago = proximoPago;
         } else {
           // Si el siguiente pago sería después de la fecha de fin de contrato, no actualizar (puedes poner null)
@@ -88,15 +88,26 @@ export class PagoService {
     }
   }
 
-  async obtenerTodos() {
+  async obtenerPagosClienteSeguro(idClienteSeguro: string) {
     try {
-      return await this.pagoRepository.find({ relations: ['cliente', 'clienteSeguro'] });
+      const clienteSeguro = await this.clienteSeguroRepository.findOne({
+        where: { id: idClienteSeguro },
+        relations: ['cliente', 'seguro'],
+      });
+      if (!clienteSeguro) {
+        throw new Error('ClienteSeguro no encontrado');
+      }
+      const pagos = await this.pagoRepository.find({where: { idClienteSeguro }});
+      return {
+        clienteSeguro,
+        pagos
+      };
     } catch (error) {
       handleError(error, this.logger);
     }
   }
 
-  async obtenerUno(id: number) {
+  async obtener() {
 
   }
 

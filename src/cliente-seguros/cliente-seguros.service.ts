@@ -204,4 +204,17 @@ export class ClienteSegurosService {
       handleError(error, this.logger);
     }
   }
+
+  async obtenerContrato(idClienteSeguro: string) {
+    try {
+      const clienteSeguro = await this.clienteSeguroRepository.findOne({
+        where: { id: idClienteSeguro },
+        relations: ['cliente', 'seguro'],
+      });
+
+      return clienteSeguro;
+    }catch (error) {
+      handleError(error, this.logger);
+    }
+  }
 }

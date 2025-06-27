@@ -12,14 +12,14 @@ export class PagoController {
     return this.pagoService.realizarPago(createPagoDto);
   }
 
-  @Get()
-  obtenerTodos() {
-    return this.pagoService.obtenerTodos();
+  @Get(':id')
+  obtenerUno(@Param('idClienteSeguro') idClienteSeguro: string) {
+    return this.pagoService.obtenerPagosClienteSeguro(idClienteSeguro);
   }
 
-  @Get(':id')
-  obtenerUno(@Param('id') id: string) {
-    return this.pagoService.obtenerUno(+id);
+  @Get()
+  obtenerPagos() {
+    return this.pagoService.obtener();
   }
 
   @Patch(':id')
