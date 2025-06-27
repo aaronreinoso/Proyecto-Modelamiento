@@ -30,7 +30,7 @@ export class ClientesService {
 
     //importar servicio de cliente-seguro
     private readonly clienteSegurosService: ClienteSegurosService,
-  ) {}
+  ) { }
 
   /**
    * Crea un nuevo cliente y lo asocia a un usuario.
@@ -95,7 +95,7 @@ export class ClientesService {
         const nuevoCliente = this.clienteRepository.create(createClienteDto);
         const nuevoUsuario = this.usuarioRepository.create({
           correo,
-          contrasenia : cedula,
+          contrasenia: cedula,
           roles: [clienteRole],
         });
 
@@ -130,23 +130,31 @@ export class ClientesService {
         estadoCivil: cliente.estadoCivil,
         usuario: cliente.usuario
           ? {
-              id: cliente.usuario.id,
-              correo: cliente.usuario.correo,
-              isActive: cliente.usuario.isActive,
-              roles: cliente.usuario.roles?.map((role) => role.nombreRol),
-            }
+            id: cliente.usuario.id,
+            correo: cliente.usuario.correo,
+            isActive: cliente.usuario.isActive,
+            roles: cliente.usuario.roles?.map((role) => role.nombreRol),
+          }
           : null,
         segurosCliente: cliente.segurosCliente.map((sc) => ({
           id: sc.id,
           archivosAprobados: sc.archivosAprobados,
+          fechaInicioContrato: sc.fechaInicioContrato,
+          fechaFinContrato: sc.fechaFinContrato,
+          fechaProximoPago: sc.fechaProximoPago,
+          firma: sc.firma, // <-- AGREGA ESTA LÍNEA
+
+          pago: sc.pago,
           seguro: sc.seguro
             ? {
-                id: sc.seguro.id,
-                nombre: sc.seguro.nombre,
-                // otros campos que quieras mostrar
-              }
+              id: sc.seguro.id,
+              nombre: sc.seguro.nombre,
+              tipoPago: sc.seguro.tipoPago,
+              valoraPagar: sc.seguro.valoraPagar,
+              duracion: sc.seguro.duracion,
+            }
             : null,
-        })), // puedes incluir más detalles si quieres
+        })),
       }));
     } catch (error) {
       handleError(error, this.logger);
