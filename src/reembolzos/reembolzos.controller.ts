@@ -45,7 +45,7 @@ export class ReembolzosController {
     return this.reembolzosService.reembolzoPorId(id);
   }
 
-  @Get('reembolsosCliente/:idClienteSeguro')
+  @Get('/reembolsosCliente/:idClienteSeguro')
   reembolsosClienteSeguro(
     @Param('idClienteSeguro') idClienteSeguro: string,) {
     return this.reembolzosService.listarReembolsosCliente(idClienteSeguro);
