@@ -13,6 +13,7 @@ import { TipoSeguroModule } from './tipo-seguro/tipo-seguro.module';
 import { ArchivosSeguroModule } from './archivos-seguro/archivos-seguro.module';
 import { ClienteSegurosModule } from './cliente-seguros/cliente-seguros.module';
 import { PagoModule } from './pago/pago.module';
+import { ReportesModule } from './reportes/reportes.module';
 
 @Module({
   imports: [
@@ -52,6 +53,8 @@ import { PagoModule } from './pago/pago.module';
     ArchivosSeguroModule,
 
     PagoModule,
+
+    ReportesModule,
   ],
 })
 export class AppModule {}
