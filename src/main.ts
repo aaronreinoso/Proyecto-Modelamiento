@@ -9,6 +9,7 @@ async function bootstrap() {
 
    const allowedOrigins = [
     'http://localhost:5173',
+    'https://proyecto-modelamiento-front-end.vercel.app', 
   ];
   app.enableCors({
     origin: allowedOrigins,
